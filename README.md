@@ -132,6 +132,7 @@ Lab; Clock is another installable extra.
 - MintJS sandbox and MintWASM lab for running code
 - MintGL 4.5 renderer with WebGL shaders and WebRTC canvas streaming
 - Mint Store for discovering and installing apps
+- `.appm` applications: installable app packages — double-click in Files, use MintAppm, or `appm install` in the terminal
 - MintVM stack machine with an assembler (`vm` in the terminal)
 - MintBM boot manager and MintBootX64 web boot stage
 - MintUEFI: the UEFI BIOS stage (web bridge)
@@ -206,6 +207,8 @@ MintSS-OS-3.0/
    │  ├─ mintworker.mjs     # MintWorker: Web Worker pool
    │  ├─ minttree.mjs       # MintTree: file tree explorer
    │  ├─ mintdesktop.mjs    # MintDesktop: desktop layer, turns on the Shell
+   │  ├─ registry.mjs       # MintRegistry: HKEY_*_MINT hives (password hex in LOCAL)
+   │  ├─ appm.mjs           # MintAppm: .appm application packages
    │  ├─ settings.mjs       # preferences, accents, wallpapers
    │  ├─ placeholders.mjs # placeholder apps from the store request
    │  ├─ apps.mjs           # app registry
@@ -227,6 +230,7 @@ MintSS-OS-3.0/
    │  ├─ mintm.mjs
    │  ├─ mintgl.mjs
    │  ├─ store.mjs
+   │  ├─ mintappm.mjs
    │  └─ settings.mjs
    ├─ styles/
    │  ├─ base.css           # tokens, boot, lock, shared controls
