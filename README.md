@@ -209,6 +209,7 @@ MintSS-OS-3.0/
    │  ├─ mintdesktop.mjs    # MintDesktop: desktop layer, turns on the Shell
    │  ├─ registry.mjs       # MintRegistry: HKEY_*_MINT hives (password hex in LOCAL)
    │  ├─ appm.mjs           # MintAppm: .appm application packages
+   │  ├─ osfiles.mjs        # OS core file list (/System/os in MintFS)
    │  ├─ settings.mjs       # preferences, accents, wallpapers
    │  ├─ placeholders.mjs # placeholder apps from the store request
    │  ├─ apps.mjs           # app registry

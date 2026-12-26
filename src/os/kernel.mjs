@@ -33,6 +33,7 @@ import { MintUEFI } from './mintuefi.mjs';
 import { MintDesktop } from './mintdesktop.mjs';
 import { MintRegistry } from './registry.mjs';
 import { MintAppm } from './appm.mjs';
+import { ensureSystemOsTree } from './osfiles.mjs';
 import { APPS, DOCK_APPS, getApp } from './apps.mjs';
 
 export class MintOS {
@@ -93,6 +94,7 @@ export class MintOS {
     if (appmLoaded.errors.length) {
       console.warn('[MintSS] Some .appm apps could not be loaded:', appmLoaded.errors);
     }
+    ensureSystemOsTree(this.fs);
     this.index = new MintIndex(this.fs, APPS);
     this.init.register({ id: 'mint-index', name: 'MintIndex', description: 'File and app search index' });
     this.mintjs = new MintJS();

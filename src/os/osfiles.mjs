@@ -1,0 +1,112 @@
+/* ═══════════════════════════════════════════════════════════════
+   MintSS OS 3.0 · osfiles.mjs
+   The OS core file list (src/os/*). Used to populate the
+   /System/os directory in MintFS so every OS file can be
+   browsed in Files, searched, and opened like any other file.
+   ═══════════════════════════════════════════════════════════════ */
+
+export const SYSTEM_OS_PATH = '/System/os';
+
+export const OS_FILES = [
+  'appm.mjs',
+  'apps.mjs',
+  'boot.mjs',
+  'fs.mjs',
+  'index.mjs',
+  'init.mjs',
+  'kernel.mjs',
+  'lithium.mjs',
+  'mintbm.mjs',
+  'mintbootx64.mjs',
+  'mintcursor.mjs',
+  'mintdesktop.mjs',
+  'mintfont.mjs',
+  'mintgl.mjs',
+  'mintjs.mjs',
+  'mintkernel.mjs',
+  'mintm.mjs',
+  'mintos.mjs',
+  'minttree.mjs',
+  'mintuefi.mjs',
+  'mintver.mjs',
+  'mintvm.mjs',
+  'mintwasm.mjs',
+  'mintworker.mjs',
+  'osfiles.mjs',
+  'plusone.mjs',
+  'registry.mjs',
+  'settings.mjs',
+  'storage.mjs',
+  'store.mjs',
+  'ui.mjs',
+  'wm.mjs',
+];
+
+const DESCRIPTIONS = {
+  'appm.mjs': 'MintAppm: .appm application packages (install, launch, link)',
+  'apps.mjs': 'App registry: every app manifest in MintSS',
+  'boot.mjs': 'Boot sequence and splash log',
+  'fs.mjs': 'MintFS: persistent virtual file system',
+  'index.mjs': 'MintIndex: search index over files and apps',
+  'init.mjs': 'MintInit: service supervisor and init stages 1A/1B',
+  'kernel.mjs': 'MintOS kernel: desktop shell, top bar, dock, lock screen',
+  'lithium.mjs': 'MintLithium: battery, memory and FPS telemetry',
+  'mintbm.mjs': 'MintBM: boot manager and boot-loader',
+  'mintbootx64.mjs': 'MintBootX64: x86_64 boot stage (web bridge)',
+  'mintcursor.mjs': 'MintCursor: cursor themes',
+  'mintdesktop.mjs': 'MintDesktop: desktop layer that turns on the Shell',
+  'mintfont.mjs': 'MintFont: display typography presets',
+  'mintgl.mjs': 'MintGL 4.5: WebGL renderer helpers + WebRTC',
+  'mintjs.mjs': 'MintJS: sandboxed JavaScript runtime',
+  'mintkernel.mjs': 'MintKernel: web kernel identity and capabilities',
+  'mintm.mjs': 'MintM: machine and process monitor',
+  'mintos.mjs': 'MintOS identity: ties kernel, version and init together',
+  'minttree.mjs': 'MintTree: file tree explorer over MintFS',
+  'mintuefi.mjs': 'MintUEFI: UEFI BIOS stage (web bridge)',
+  'mintver.mjs': 'MintVer: version parsing and component registry',
+  'mintvm.mjs': 'MintVM: stack virtual machine and assembler',
+  'mintwasm.mjs': 'MintWASM: WebAssembly module loader',
+  'mintworker.mjs': 'MintWorker: background Web Worker pool',
+  'osfiles.mjs': 'This file list: populates /System/os in MintFS',
+  'plusone.mjs': 'Mint+1: extras and optional-app layer',
+  'registry.mjs': 'MintRegistry: HKEY_*_MINT hives (password hex in LOCAL)',
+  'settings.mjs': 'Settings store: persisted preferences and appearance',
+  'storage.mjs': 'MintStorage: namespaced localStorage persistence layer',
+  'store.mjs': 'MintStore: app catalog and storefront',
+  'ui.mjs': 'UI helpers: DOM builder, icons, dialogs, toasts, menus',
+  'wm.mjs': 'MintWM: window manager and compositor',
+};
+
+export function osFileStub(name) {
+  const description = DESCRIPTIONS[name] || 'MintSS OS core file';
+  return `MintSS OS 3.0 · src/os/${name}
+${description}
+
+This is the /System/os/${name} entry in MintFS.
+The real source lives at src/os/${name} in the project
+(and in the GitHub repo). Open it in MintPad to read this stub,
+or browse the repo for the full code.
+`;
+}
+
+/* Create /System/os (if missing) and add any missing OS file
+   entries. Existing files are never overwritten. Returns the
+   number of files written. */
+export function ensureSystemOsTree(fs) {
+  try {
+    if (!fs || !fs.exists('/System')) return 0;
+    if (!fs.exists(SYSTEM_OS_PATH)) fs.mkdir(SYSTEM_OS_PATH);
+    let written = 0;
+    for (const name of OS_FILES) {
+      const path = `${SYSTEM_OS_PATH}/${name}`;
+      if (!fs.exists(path)) {
+        fs.write(path, osFileStub(name));
+        written++;
+      }
+    }
+    return written;
+  } catch (e) {
+    console.warn('[MintSS] Could not populate /System/os:', e);
+    return 0;
+  }
+}

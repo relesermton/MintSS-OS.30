@@ -4,6 +4,7 @@
    ═══════════════════════════════════════════════════════════════ */
 
 import { MintStorage } from './storage.mjs';
+import { OS_FILES, osFileStub } from './osfiles.mjs';
 
 export class FSError extends Error {
   constructor(code, message, path = '') {
@@ -154,6 +155,7 @@ modify, merge, publish, distribute, sublicense, and/or sell copies.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
 `),
+      dir('os', OS_FILES.map((name) => file(name, osFileStub(name)))),
     ]),
   ]);
 }
