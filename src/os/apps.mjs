@@ -30,6 +30,7 @@ import mintsupabase from '../apps/mintsupabase.mjs';
 import minte2b from '../apps/minte2b.mjs';
 import mintregister from '../apps/mintregister.mjs';
 import mintappm from '../apps/mintappm.mjs';
+import devlopermintssstore from '../apps/devlopermintssstore.mjs';
 import { BUNDLE_APPS } from '../apps/bundle-apps.mjs';
 import { PLACEHOLDER_APPS } from '../apps/placeholders.mjs';
 
@@ -64,6 +65,7 @@ export const APPS = [
   minte2b,
   mintregister,
   mintappm,
+  devlopermintssstore,
   ...BUNDLE_APPS,
   ...PLACEHOLDER_APPS,
 ];

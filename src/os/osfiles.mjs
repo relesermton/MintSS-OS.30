@@ -9,6 +9,7 @@ export const SYSTEM_OS_PATH = '/System/os';
 
 export const OS_FILES = [
   'appm.mjs',
+  'appmrunner.mjs',
   'apps.mjs',
   'boot.mjs',
   'fs.mjs',
@@ -32,6 +33,7 @@ export const OS_FILES = [
   'mintvm.mjs',
   'mintwasm.mjs',
   'mintworker.mjs',
+  'mintzip.mjs',
   'osfiles.mjs',
   'plusone.mjs',
   'registry.mjs',
@@ -44,6 +46,7 @@ export const OS_FILES = [
 
 const DESCRIPTIONS = {
   'appm.mjs': 'MintAppm: .appm application packages (install, launch, link)',
+  'appmrunner.mjs': 'Appm Runner: runs and publishes .appm apps (MintAppm + MintZip)',
   'apps.mjs': 'App registry: every app manifest in MintSS',
   'boot.mjs': 'Boot sequence and splash log',
   'fs.mjs': 'MintFS: persistent virtual file system',
@@ -67,6 +70,7 @@ const DESCRIPTIONS = {
   'mintvm.mjs': 'MintVM: stack virtual machine and assembler',
   'mintwasm.mjs': 'MintWASM: WebAssembly module loader',
   'mintworker.mjs': 'MintWorker: background Web Worker pool',
+  'mintzip.mjs': 'MintZip (MinZip): ZIP create/read for app publishing',
   'osfiles.mjs': 'This file list: populates /System/os in MintFS',
   'plusone.mjs': 'Mint+1: extras and optional-app layer',
   'registry.mjs': 'MintRegistry: HKEY_*_MINT hives (password hex in LOCAL)',

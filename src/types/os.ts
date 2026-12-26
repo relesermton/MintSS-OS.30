@@ -707,6 +707,58 @@ export interface MintAppm {
   idFromName(name: string): string;
 }
 
+export interface MintZipFileInput {
+  name: string;
+  data?: string | Uint8Array;
+  text?: string;
+}
+
+export interface MintZipEntry {
+  name: string;
+  data: Uint8Array;
+  text: string;
+}
+
+export interface MintZip {
+  name: string;
+  version: string;
+  crc32(data: Uint8Array): number;
+  zip(files: MintZipFileInput[]): Promise<Uint8Array>;
+  zipTextFiles(files: MintZipFileInput[]): Promise<Uint8Array>;
+  unzip(data: Uint8Array | ArrayBuffer): Promise<MintZipEntry[]>;
+  download(filename: string, data: Uint8Array): number;
+  status(): { name: string; version: string; ready: boolean; formats: string[] };
+}
+
+export interface DevStorePublished {
+  appVersion: string;
+  author: string;
+  publishedAt: string;
+  filePath: string;
+  manifest: MintAppmManifest;
+}
+
+export interface AppmRunnerPublishResult {
+  manifest: MintAppmManifest;
+  zipBytes: Uint8Array;
+  filePath: string;
+  record: DevStorePublished | null;
+}
+
+export interface MintAppmRunner {
+  dependencies(): Array<{ name: string; ok: boolean; detail: string }>;
+  status(): { name: string; ready: boolean; runs: number; lastRunAt: number | null; installed: number; uptime: number };
+  runInstalled(id: string, os?: MintOS): unknown;
+  runManifest(manifest: MintAppmManifest, os?: MintOS): MintAppmManifest;
+  runFile(path: string, os?: MintOS): MintAppmManifest;
+  makeZip(manifest: MintAppmManifest, meta?: { appVersion?: string; author?: string; publishedAt?: string }): Promise<Uint8Array>;
+  publish(manifest: MintAppmManifest, os: MintOS, meta?: { appVersion?: string; author?: string }): Promise<AppmRunnerPublishResult>;
+  publishFile(path: string, os: MintOS, meta?: { appVersion?: string; author?: string }): Promise<AppmRunnerPublishResult>;
+  published(): DevStorePublished[];
+  zipForPublished(record: DevStorePublished): Promise<Uint8Array>;
+  unpublish(id: string): boolean;
+}
+
 export interface MintWorker {
   size: number;
   run<T = unknown>(task: string, payload?: unknown, options?: { timeout?: number }): Promise<T>;
@@ -778,6 +830,8 @@ export interface MintOS {
   worker: MintWorker;
   registry: MintRegistry;
   appm: MintAppm;
+  mintZip: MintZip;
+  appmRunner: MintAppmRunner;
   notify(options: ToastOptions): void;
   openApp(id: AppId | string, options?: AppOpenOptions): WindowHandle | null;
   openFile(path: string): WindowHandle | null;
