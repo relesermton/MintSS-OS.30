@@ -429,12 +429,12 @@ export default {
       },
       appm(args = []) {
         const [sub, ...rest] = args;
-        if (sub === 'install') {
+        if (sub === 'install' || sub === 'update') {
           const path = rest.join(' ');
           if (!path) { print('  usage: appm install <path.appm>', 'term-dim'); return; }
           try {
             const m = os.appm.installFromFile(path);
-            print(`  installed ${m.name} (${m.id}.appm · ${m.kind})`, 'term-ok');
+            print(`  ${sub === 'update' ? 'updated' : 'installed'} ${m.name} (${m.id}.appm · ${m.kind})`, 'term-ok');
             os.openApp(m.id);
           } catch (e) {
             print('  ' + e.message, 'term-err');

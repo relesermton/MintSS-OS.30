@@ -58,13 +58,14 @@ export default {
         const removeBtn = h('button', {
           class: 'btn small danger', type: 'button',
           onclick: () => {
-            os.appm.uninstall(m.id);
+            if (os.appmRunner) os.appmRunner.unpublish(m.id, os);
+            else os.appm.uninstall(m.id);
             const handles = os.instances ? os.instances.get(m.id) : null;
             if (handles) [...handles].forEach((handle) => handle.close(true));
-            status.textContent = `Removed ${m.name}.`;
+            status.textContent = `Uninstalled ${m.name}.`;
             render();
           },
-        }, iconEl('trash', 12), 'Remove');
+        }, iconEl('trash', 12), 'Uninstall');
         listHost.append(h('div', { class: 'appm-row' },
           h('span', { class: 'appm-row-icon', style: `--app-color:${m.color}` }, iconEl(m.icon || 'sparkles', 18)),
           h('div', { class: 'appm-row-copy' },

@@ -110,23 +110,39 @@ export default {
             status.textContent = `Downloaded ${m.id}.zip`;
           },
         }, iconEl('download', 12), 'Download .zip');
+        const updateBtn = h('button', {
+          class: 'btn small', type: 'button',
+          onclick: () => {
+            nameInput.value = m.name;
+            idEdited = true;
+            idInput.value = m.id;
+            versionInput.value = os.appmRunner.bumpVersion(rec.appVersion);
+            authorInput.value = rec.author || '';
+            descInput.value = m.description || '';
+            kindSelect.value = m.kind;
+            kindSelect.dispatchEvent(new Event('change', { bubbles: true }));
+            detailInput.value = m.kind === 'launch' ? (m.target || '') : m.kind === 'link' ? (m.url || '') : (m.text || '');
+            status.textContent = `Updating ${m.name} — edit, then Publish to update (v${versionInput.value}).`;
+            nameInput.focus();
+          },
+        }, iconEl('refresh', 12), 'Update');
         const removeBtn = h('button', {
           class: 'btn small danger', type: 'button',
           onclick: () => {
-            os.appmRunner.unpublish(m.id);
+            os.appmRunner.unpublish(m.id, os);
             const handles = os.instances ? os.instances.get(m.id) : null;
             if (handles) [...handles].forEach((handle) => handle.close(true));
-            status.textContent = `Unpublished ${m.name}.`;
+            status.textContent = `Uninstalled ${m.name}.`;
             renderAll();
           },
-        }, iconEl('trash', 12), 'Remove');
+        }, iconEl('trash', 12), 'Uninstall');
         publishedHost.append(h('div', { class: 'appm-row' },
           h('span', { class: 'appm-row-icon', style: `--app-color:${m.color}` }, iconEl(m.icon || 'sparkles', 18)),
           h('div', { class: 'appm-row-copy' },
             h('div', { class: 'appm-row-name' }, m.name),
             h('div', { class: 'muted' }, `${m.id}.appm · v${rec.appVersion || '1.0.0'} · by ${rec.author || 'unknown'} · ${m.kind}`)),
           h('span', { class: 'grow' }),
-          openBtn, zipBtn, removeBtn
+          openBtn, updateBtn, zipBtn, removeBtn
         ));
       }
     };

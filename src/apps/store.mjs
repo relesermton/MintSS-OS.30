@@ -41,6 +41,14 @@ export default {
 
     const install = (id) => { os.setExtra(id, true); render(); };
     const remove = (id) => { os.setExtra(id, false); render(); };
+    const uninstallAppm = (id) => {
+      if (os.appmRunner) os.appmRunner.unpublish(id, os);
+      else if (os.appm) os.appm.uninstall(id);
+      const handles = os.instances ? os.instances.get(id) : null;
+      if (handles) [...handles].forEach((handle) => handle.close(true));
+      os.notify({ title: 'App uninstalled', message: id, icon: 'trash' });
+      render();
+    };
 
     const actionButton = (item, compact = false) => {
       if (!item.installed) {
@@ -94,7 +102,9 @@ export default {
         h('span', { class: 'grow' }),
         item.optional && item.installed
           ? h('button', { class: 'icon-btn', type: 'button', title: `Remove ${item.name}`, 'aria-label': `Remove ${item.name}`, onclick: () => remove(item.id) }, iconEl('trash', 13))
-          : null,
+          : item.installed && os.apps.find((a) => a.id === item.id && a._appm)
+            ? h('button', { class: 'icon-btn', type: 'button', title: `Uninstall ${item.name}`, 'aria-label': `Uninstall ${item.name}`, onclick: () => uninstallAppm(item.id) }, iconEl('trash', 13))
+            : null,
         actionButton(item)
       )
     );

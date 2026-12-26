@@ -756,7 +756,8 @@ export interface MintAppmRunner {
   publishFile(path: string, os: MintOS, meta?: { appVersion?: string; author?: string }): Promise<AppmRunnerPublishResult>;
   published(): DevStorePublished[];
   zipForPublished(record: DevStorePublished): Promise<Uint8Array>;
-  unpublish(id: string): boolean;
+  unpublish(id: string, os?: MintOS): boolean;
+  bumpVersion(version: string): string;
 }
 
 export interface MintWorker {

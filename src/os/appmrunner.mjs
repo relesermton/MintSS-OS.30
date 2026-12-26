@@ -146,16 +146,31 @@ export class MintAppmRunner {
     });
   }
 
-  unpublish(id) {
+  unpublish(id, os) {
     const key = String(id || '').toLowerCase();
     let removed = false;
+    let record = null;
     if (this.storage) {
       const pubs = this.published();
+      record = pubs.find((p) => p.manifest && p.manifest.id === key) || null;
       const filtered = pubs.filter((p) => !(p.manifest && p.manifest.id === key));
       removed = filtered.length !== pubs.length;
       this.storage.set('devstore.published', filtered);
     }
     if (this.appm) removed = this.appm.uninstall(key) || removed;
+    if (record && os && os.fs && record.filePath) {
+      try {
+        if (os.fs.exists(record.filePath)) os.fs.remove(record.filePath);
+      } catch (e) { /* file already gone */ }
+    }
     return removed;
+  }
+
+  bumpVersion(version) {
+    const parts = String(version || '1.0.0').split('.').map((p) => parseInt(p, 10));
+    while (parts.length < 3) parts.push(0);
+    if (parts.slice(0, 3).some((n) => Number.isNaN(n))) return '1.0.1';
+    parts[2]++;
+    return parts.slice(0, 3).join('.');
   }
 }
