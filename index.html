@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="description" content="MintSS OS 3.0 — a fresh little desktop environment that runs entirely in your browser." />
+  <title>MintSS OS 3.0</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2334d399'/%3E%3Cpath d='M45 17C30 18 19 27 19 41c0 4 2 6 6 6 14 0 24-11 24-30Z' fill='%23052e22'/%3E%3Cpath d='M20 46c5-10 12-16 21-20' stroke='%2334d399' stroke-width='2.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#34d399" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="stylesheet" href="src/styles/base.css" />
+  <link rel="stylesheet" href="src/styles/desktop.css" />
+  <link rel="stylesheet" href="src/styles/windows.css" />
+  <link rel="stylesheet" href="src/styles/apps.css" />
+</head>
+<body>
+  <div id="screen" class="screen">
+
+    <!-- ───────────────────────── Boot ───────────────────────── -->
+    <section id="boot-screen" class="boot-screen" aria-label="MintSS is starting">
+      <div class="boot-aurora" aria-hidden="true"></div>
+      <div class="boot-center">
+        <div class="boot-logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" role="img">
+            <defs>
+              <linearGradient id="mintGrad" x1="8" y1="6" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#7bf1c4" />
+                <stop offset=".55" stop-color="#34d399" />
+                <stop offset="1" stop-color="#059669" />
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#mintGrad)" />
+            <path d="M46 16C29.5 17 17.5 27.5 17.5 42.5c0 3.6 2.4 6 6.2 6C39.5 48.5 47 37.5 46 16Z" fill="#04291f" />
+            <path d="M19 47c5.2-10.6 13-17.4 22.4-21.4" stroke="#8ff5cd" stroke-width="2.4" stroke-linecap="round" fill="none" />
+          </svg>
+        </div>
+        <h1 class="boot-title">MintSS <span>OS 3.0</span></h1>
+        <p class="boot-tagline">A little fresh air for the web.</p>
+        <div class="boot-progress" role="progressbar" aria-label="Startup progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="boot-progress">
+          <span id="boot-bar"></span>
+        </div>
+        <p id="boot-status" class="boot-status">Starting MintSS…</p>
+      </div>
+      <div id="boot-log" class="boot-log" aria-hidden="true"></div>
+      <div class="boot-footer">MintSS Systems · Version 3.0.0 “Minty”</div>
+    </section>
+
+    <!-- ───────────────────────── Lock ───────────────────────── -->
+    <section id="lock-screen" class="lock-screen hidden" aria-label="Lock screen">
+      <div class="lock-glow" aria-hidden="true"></div>
+      <div class="lock-top">
+        <div id="lock-clock" class="lock-clock">09:41</div>
+        <div id="lock-date" class="lock-date">Wednesday, December 17</div>
+      </div>
+      <div class="lock-user">
+        <div class="lock-avatar" id="lock-avatar">M</div>
+        <div class="lock-name" id="lock-name">Mint User</div>
+        <input id="lock-password" class="lock-password hidden" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password" />
+        <button id="unlock-btn" class="unlock-btn" type="button">Sign in <kbd>↵</kbd></button>
+        <div id="lock-error" class="lock-error" aria-live="polite"></div>
+        <label id="lock-show" class="lock-show hidden"><input id="lock-show-pw" type="checkbox" /> Show password</label>
+        <button id="lock-forgot" class="lock-forgot hidden" type="button">Forgot password?</button>
+      </div>
+      <div id="lock-hint" class="lock-hint">No password needed. Welcome back.</div>
+    </section>
+
+    <!-- ───────────────────────── Desktop ───────────────────────── -->
+    <section id="desktop" class="desktop hidden" aria-label="MintSS desktop">
+      <div id="wallpaper" class="wallpaper" aria-hidden="true"></div>
+      <div class="desktop-vignette" aria-hidden="true"></div>
+
+      <header id="topbar" class="topbar">
+        <div class="topbar-left">
+          <button id="start-btn" class="brand-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Open Mint menu">
+            <span class="brand-leaf" aria-hidden="true">
+              <svg viewBox="0 0 32 32"><path d="M26 6C15 6.6 7 13.3 7 23c0 2.2 1.4 3.7 3.8 3.7C20 26.7 26 19 26 6Z" fill="currentColor"/><path d="M8 29c2.8-7 7.4-11.7 13.6-15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none" opacity=".55"/></svg>
+            </span>
+            <span class="brand-name">Mint</span>
+          </button>
+          <span class="topbar-sep" aria-hidden="true"></span>
+          <span id="active-app" class="active-app">Desktop</span>
+        </div>
+        <div class="topbar-right">
+          <button class="tray-btn" id="tray-wifi" type="button" aria-label="Network">
+            <svg viewBox="0 0 24 24"><path d="M3 9.5a15 15 0 0 1 18 0M6 13a10.5 10.5 0 0 1 12 0M9.2 16.4a5.8 5.8 0 0 1 5.6 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="19.3" r="1.4" fill="currentColor"/></svg>
+          </button>
+          <button class="tray-btn" id="tray-volume" type="button" aria-label="Volume">
+            <svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L13 5v14l-5.5-4.5H4Z" fill="currentColor"/><path d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.5a7.7 7.7 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+          <button class="tray-btn tray-battery" id="tray-battery" type="button" aria-label="Battery">
+            <svg viewBox="0 0 24 24"><rect x="2.5" y="7.5" width="17" height="9" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect class="battery-level" x="4.6" y="9.6" width="12.5" height="4.8" rx="1" fill="currentColor"/><path d="M21.5 10.5v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+          <button id="clock-btn" class="clock-btn" type="button" aria-haspopup="dialog">
+            <span id="clock-time">9:41</span>
+            <span id="clock-date" class="clock-date">Wed, Dec 17</span>
+          </button>
+          <button id="user-btn" class="user-chip" type="button" aria-label="User menu">
+            <span class="user-avatar" id="topbar-avatar">M</span>
+            <span class="user-name" id="topbar-name">Mint User</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="desktop-area" class="desktop-area">
+        <div id="desktop-icons" class="desktop-icons" aria-label="Desktop shortcuts"></div>
+        <div id="windows-layer" class="windows-layer"></div>
+      </main>
+
+      <nav id="dock" class="dock" aria-label="Dock"></nav>
+
+      <div id="menus" class="menus"></div>
+      <div id="toasts" class="toasts" aria-live="polite"></div>
+    </section>
+
+    <!-- ───────────────────────── Power ───────────────────────── -->
+    <section id="power-screen" class="power-screen hidden" aria-live="polite">
+      <div class="power-content">
+        <div class="power-logo" id="power-logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="17" fill="#34d399"/><path d="M46 16C29.5 17 17.5 27.5 17.5 42.5c0 3.6 2.4 6 6.2 6C39.5 48.5 47 37.5 46 16Z" fill="#04291f"/><path d="M19 47c5.2-10.6 13-17.4 22.4-21.4" stroke="#8ff5cd" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
+        </div>
+        <h2 id="power-title">Shutting down</h2>
+        <p id="power-sub">Thanks for spending a little time with MintSS.</p>
+        <div id="power-spinner" class="power-spinner" aria-hidden="true"></div>
+        <button id="power-again" class="power-again hidden" type="button">Power on</button>
+      </div>
+    </section>
+
+  </div>
+  <script type="module" src="src/os/boot.mjs"></script>
+</body>
+</html>

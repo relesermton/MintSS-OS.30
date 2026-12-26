@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="MintSS">
+  <defs>
+    <linearGradient id="mint" x1="8" y1="6" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7bf1c4"/>
+      <stop offset=".55" stop-color="#34d399"/>
+      <stop offset="1" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#mint)"/>
+  <path d="M46 16C29.5 17 17.5 27.5 17.5 42.5c0 3.6 2.4 6 6.2 6C39.5 48.5 47 37.5 46 16Z" fill="#04291f"/>
+  <path d="M19 47c5.2-10.6 13-17.4 22.4-21.4" stroke="#8ff5cd" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+</svg>

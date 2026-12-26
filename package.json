@@ -1,0 +1,17 @@
+{
+  "name": "mintss-os",
+  "version": "3.0.0",
+  "description": "MintSS OS 3.0 — a fresh little desktop that runs entirely in your browser.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "serve": "python3 -m http.server 8080",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": ["web-os", "desktop", "browser", "mintss"],
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
+}
