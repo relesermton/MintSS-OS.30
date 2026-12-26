@@ -29,6 +29,7 @@ import mintfpsbooster from '../apps/mintfpsbooster.mjs';
 import mintsupabase from '../apps/mintsupabase.mjs';
 import minte2b from '../apps/minte2b.mjs';
 import mintregister from '../apps/mintregister.mjs';
+import mintappm from '../apps/mintappm.mjs';
 import { BUNDLE_APPS } from '../apps/bundle-apps.mjs';
 import { PLACEHOLDER_APPS } from '../apps/placeholders.mjs';
 
@@ -62,6 +63,7 @@ export const APPS = [
   mintsupabase,
   minte2b,
   mintregister,
+  mintappm,
   ...BUNDLE_APPS,
   ...PLACEHOLDER_APPS,
 ];

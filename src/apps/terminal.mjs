@@ -130,7 +130,7 @@ export default {
         print('  open, edit, theme, accent, wallpaper, date, whoami', 'term-dim');
         print('  uname, neofetch, history, clear, mint, reboot, shutdown, exit', 'term-dim');
         print('  core, init, storage, index, find, js, wasm, extras', 'term-dim');
-        print('  kernel, ver, about, lithium, font, vm, boot, gl, worker', 'term-dim');
+        print('  kernel, ver, about, lithium, font, vm, boot, gl, worker, appm', 'term-dim');
         print('Tip: Tab completes commands and paths · ↑↓ browses history', 'term-dim');
       },
       ls(args = []) {
@@ -426,6 +426,35 @@ export default {
         for (const e of bm.entries) print(`  ${e.selected ? '→' : ' '} ${e.id.padEnd(8)} ${e.name} · ${e.kernel}`);
         print(`MintBootX64 · ${x.arch} ${x.stage} · ${x.mode} · ${x.firmware}`, 'term-ok');
         print(`  ${x.note}`, 'term-dim');
+      },
+      appm(args = []) {
+        const [sub, ...rest] = args;
+        if (sub === 'install') {
+          const path = rest.join(' ');
+          if (!path) { print('  usage: appm install <path.appm>', 'term-dim'); return; }
+          try {
+            const m = os.appm.installFromFile(path);
+            print(`  installed ${m.name} (${m.id}.appm · ${m.kind})`, 'term-ok');
+            os.openApp(m.id);
+          } catch (e) {
+            print('  ' + e.message, 'term-err');
+          }
+          return;
+        }
+        if (sub === 'remove' || sub === 'uninstall') {
+          const id = rest[0];
+          if (id && os.appm.uninstall(id)) print(`  removed ${id}`, 'term-ok');
+          else print(`  no installed .appm app "${id || ''}"`, 'term-err');
+          return;
+        }
+        if (sub === 'open') {
+          if (rest[0]) os.openApp(rest[0]);
+          return;
+        }
+        const installed = os.appm.installedManifests();
+        print(`MintAppm · .appm applications · ${installed.length} installed`, 'term-ok');
+        for (const m of installed) print(`  ${m.id.padEnd(18)} ${m.kind.padEnd(8)} ${m.name}`);
+        print('  appm install <path.appm> · appm open <id> · appm remove <id>', 'term-dim');
       },
       gl() {
         const s = os.mintgl.status();

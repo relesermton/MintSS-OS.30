@@ -213,7 +213,7 @@ export default {
       const path = join(cwd, item.name);
       contextMenu([
         { label: 'Open', icon: item.type === 'dir' ? 'folder-open' : 'file-text', action: () => openItem(item) },
-        item.type === 'file' ? { label: 'Open in MintPad', icon: 'file-text', action: () => os.openFile(path) } : null,
+        item.type === 'file' ? { label: item.name.toLowerCase().endsWith('.appm') ? 'Install & open .appm' : 'Open in MintPad', icon: item.name.toLowerCase().endsWith('.appm') ? 'sparkles' : 'file-text', action: () => os.openFile(path) } : null,
         item.type === 'file' ? { label: 'Download', icon: 'download', action: () => downloadItem(item) } : null,
         { separator: true },
         { label: 'Rename', icon: 'file-text', action: () => renameItem(item) },

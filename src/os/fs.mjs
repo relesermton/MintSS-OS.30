@@ -110,6 +110,30 @@ JMP loop
 done:
 HALT
 `),
+        file('hello.appm', `{
+  "format": "mint-appm",
+  "version": 1,
+  "id": "hello-appm",
+  "name": "Hello .appm",
+  "icon": "sparkles",
+  "color": "#38bdf8",
+  "description": "A tiny .appm application",
+  "kind": "note",
+  "text": "Hello from a .appm file!\\n\\nDouble-click any .appm file in Files to install and run it.\\nCreate your own in the MintAppm app."
+}
+`),
+        file('snake.appm', `{
+  "format": "mint-appm",
+  "version": 1,
+  "id": "snake-appm",
+  "name": "Snake (.appm)",
+  "icon": "gamepad",
+  "color": "#34d399",
+  "description": "Launches MintSnake",
+  "kind": "launch",
+  "target": "snake"
+}
+`),
       ]),
     ]),
     dir('System', [

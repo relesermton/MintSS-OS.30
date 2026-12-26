@@ -32,6 +32,7 @@ import { MintTree } from './minttree.mjs';
 import { MintUEFI } from './mintuefi.mjs';
 import { MintDesktop } from './mintdesktop.mjs';
 import { MintRegistry } from './registry.mjs';
+import { MintAppm } from './appm.mjs';
 import { APPS, DOCK_APPS, getApp } from './apps.mjs';
 
 export class MintOS {
@@ -86,6 +87,12 @@ export class MintOS {
     this.mintDesktop = new MintDesktop(this.init);
     this.init.register({ id: 'mint-desktop', name: 'MintDesktop', description: 'Desktop layer; turns on the Shell' });
     this.mintDesktop.turnOnShell();
+    this.appm = new MintAppm(this.storage, this.fs);
+    this.init.register({ id: 'mint-appm', name: 'MintAppm', description: '.appm application packages' });
+    const appmLoaded = this.appm.loadInstalled();
+    if (appmLoaded.errors.length) {
+      console.warn('[MintSS] Some .appm apps could not be loaded:', appmLoaded.errors);
+    }
     this.index = new MintIndex(this.fs, APPS);
     this.init.register({ id: 'mint-index', name: 'MintIndex', description: 'File and app search index' });
     this.mintjs = new MintJS();
@@ -140,7 +147,7 @@ export class MintOS {
     this.init.register({ id: 'mint-init1b', name: 'MintInit1B', description: 'Session service stage' });
 
     this.init1a = this.init.createUnit('1a', { name: 'MintInit1A', description: 'System services' })
-      .add('mint-tree', 'mint-init', 'mint-kernel', 'mint-storage', 'mint-fs', 'mint-index', 'mint-uefi', 'mint-gl', 'mint-ver', 'mint-os', 'mint-lithium', 'mint-bm', 'mint-bootx64', 'mint-worker', 'mint-register');
+      .add('mint-tree', 'mint-init', 'mint-kernel', 'mint-storage', 'mint-fs', 'mint-index', 'mint-uefi', 'mint-gl', 'mint-ver', 'mint-os', 'mint-lithium', 'mint-bm', 'mint-bootx64', 'mint-worker', 'mint-register', 'mint-appm');
     this.init1b = this.init.createUnit('1b', { name: 'MintInit1B', description: 'Session services' })
       .add('mint-js', 'mint-wasm', 'mint-vm', 'mint-plusone', 'mint-store', 'mint-font', 'mint-cursor', 'mint-m', 'mint-wm', 'mint-desktop');
 
@@ -206,6 +213,7 @@ export class MintOS {
       .register('MintGL', '4.5')
       .register('MintStore', '3.0.0')
       .register('MintRegister', '3.0.0')
+      .register('MintAppm', '3.0.0')
       .register('MintInit1A', '3.0.0')
       .register('MintInit1B', '3.0.0')
       .register('MintWorker', '3.0.0')
@@ -790,6 +798,16 @@ export class MintOS {
   }
 
   openFile(path) {
+    if (String(path).toLowerCase().endsWith('.appm')) {
+      try {
+        const manifest = this.appm.installFromFile(path);
+        this.notify({ title: 'App installed', message: `${manifest.name} (.appm)`, icon: manifest.icon || 'sparkles' });
+        return this.openApp(manifest.id);
+      } catch (e) {
+        this.notify({ title: 'Could not open .appm', message: e.message, icon: 'alert' });
+        return null;
+      }
+    }
     return this.openApp('editor', { path });
   }
 

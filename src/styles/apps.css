@@ -1323,3 +1323,21 @@ input[type="range"] { accent-color: var(--accent); }
 .reg-password-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .reg-password-row .field { flex: 1; min-width: 170px; }
 @media (max-width: 620px) { .reg-layout { grid-template-columns: 1fr; } .reg-tree { max-height: 180px; border-right: none; border-bottom: 1px solid var(--line); } }
+
+/* ══ MintAppm (.appm manager + .appm apps) ════════════════════════ */
+.mintappm-app { display: flex; flex-direction: column; height: 100%; overflow-y: auto; }
+.appm-section { margin: 0 18px 14px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.appm-section h3 { margin: 0 0 10px; font-size: 13px; }
+.appm-form-row { display: flex; gap: 8px; align-items: center; }
+.appm-form-row .field { flex: 1; min-width: 0; }
+.appm-form-grid { display: grid; grid-template-columns: 90px 1fr; gap: 8px 10px; align-items: center; margin-bottom: 10px; }
+.appm-list { display: flex; flex-direction: column; gap: 6px; }
+.appm-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--surface-3); font-size: 12px; }
+.appm-row-icon { color: var(--app-color, var(--accent)); display: grid; place-items: center; }
+.appm-row-copy { display: flex; flex-direction: column; min-width: 0; }
+.appm-row-name { font-weight: 650; color: var(--text); }
+.appm-text { margin: 0 18px 14px; padding: 16px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; font-size: 13px; line-height: 1.55; white-space: pre-wrap; color: var(--text); flex: 1; overflow-y: auto; }
+.appm-body { margin: 0 18px 14px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.appm-url { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--accent); word-break: break-all; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; box-sizing: border-box; }
+.appm-foot { padding: 0 18px 14px; font-size: 11px; }
+.btn.small { padding: 4px 8px; font-size: 10px; }

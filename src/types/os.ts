@@ -682,6 +682,31 @@ export interface MintRegistry {
   exportJSON(): string;
 }
 
+export interface MintAppmManifest {
+  format: 'mint-appm';
+  version: 1;
+  id: string;
+  name: string;
+  icon: string;
+  color: string;
+  description: string;
+  kind: 'note' | 'launch' | 'link';
+  text?: string;
+  target?: string;
+  url?: string;
+}
+
+export interface MintAppm {
+  installedManifests(): MintAppmManifest[];
+  list(): MintAppmManifest[];
+  install(input: string | MintAppmManifest): MintAppmManifest;
+  installFromFile(path: string): MintAppmManifest;
+  uninstall(id: string): boolean;
+  loadInstalled(): { count: number; errors: string[] };
+  encode(manifest: MintAppmManifest): string;
+  idFromName(name: string): string;
+}
+
 export interface MintWorker {
   size: number;
   run<T = unknown>(task: string, payload?: unknown, options?: { timeout?: number }): Promise<T>;
@@ -752,6 +777,7 @@ export interface MintOS {
   init1b: MintInitUnit;
   worker: MintWorker;
   registry: MintRegistry;
+  appm: MintAppm;
   notify(options: ToastOptions): void;
   openApp(id: AppId | string, options?: AppOpenOptions): WindowHandle | null;
   openFile(path: string): WindowHandle | null;
