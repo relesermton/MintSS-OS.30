@@ -202,8 +202,22 @@ export class MintAppm {
     return this.install(text);
   }
 
+  /* Built-in apps (registered in apps.mjs without _appm/optional)
+     can never be uninstalled — only .appm apps can. */
+  isBuiltinApp(id) {
+    const app = APP_MAP[String(id || '').toLowerCase()];
+    return !!app && !app._appm && !app.optional;
+  }
+
+  canUninstall(id) {
+    const key = String(id || '').toLowerCase();
+    return !this.isBuiltinApp(key)
+      && this.installedManifests().some((m) => m.id === key);
+  }
+
   uninstall(id) {
     const key = String(id || '').toLowerCase();
+    if (this.isBuiltinApp(key)) return false;
     const manifests = this.installedManifests();
     if (!manifests.some((x) => x.id === key)) return false;
     this.storage.set('appms.installed', manifests.filter((x) => x.id !== key));

@@ -101,7 +101,7 @@ export default {
         h('span', { class: 'store-size' }, item.size),
         h('span', { class: 'grow' }),
         item.optional && item.installed
-          ? h('button', { class: 'icon-btn', type: 'button', title: `Remove ${item.name}`, 'aria-label': `Remove ${item.name}`, onclick: () => remove(item.id) }, iconEl('trash', 13))
+          ? h('button', { class: 'icon-btn', type: 'button', title: `Uninstall ${item.name}`, 'aria-label': `Uninstall ${item.name}`, onclick: () => remove(item.id) }, iconEl('trash', 13))
           : item.installed && os.apps.find((a) => a.id === item.id && a._appm)
             ? h('button', { class: 'icon-btn', type: 'button', title: `Uninstall ${item.name}`, 'aria-label': `Uninstall ${item.name}`, onclick: () => uninstallAppm(item.id) }, iconEl('trash', 13))
             : null,

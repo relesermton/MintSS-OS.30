@@ -148,6 +148,7 @@ export class MintAppmRunner {
 
   unpublish(id, os) {
     const key = String(id || '').toLowerCase();
+    if (this.appm && this.appm.isBuiltinApp && this.appm.isBuiltinApp(key)) return false;
     let removed = false;
     let record = null;
     if (this.storage) {

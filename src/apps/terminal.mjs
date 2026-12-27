@@ -452,9 +452,15 @@ export default {
           return;
         }
         if (sub === 'remove' || sub === 'uninstall') {
-          const id = rest[0];
-          if (id && os.appm.uninstall(id)) print(`  removed ${id}`, 'term-ok');
-          else print(`  no installed .appm app "${id || ''}"`, 'term-err');
+          const id = String(rest[0] || '').toLowerCase();
+          const app = os.apps.find((a) => a.id === id);
+          if (app && os.appm.isBuiltinApp(app.id)) {
+            print(`  cannot uninstall built-in app "${app.id}"`, 'term-err');
+          } else if (id && os.appmRunner.unpublish(id, os)) {
+            print(`  uninstalled ${id}`, 'term-ok');
+          } else {
+            print(`  no installed .appm app "${id}"`, 'term-err');
+          }
           return;
         }
         if (sub === 'open') {

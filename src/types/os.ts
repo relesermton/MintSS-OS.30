@@ -702,6 +702,8 @@ export interface MintAppm {
   install(input: string | MintAppmManifest): MintAppmManifest;
   installFromFile(path: string): MintAppmManifest;
   uninstall(id: string): boolean;
+  isBuiltinApp(id: string): boolean;
+  canUninstall(id: string): boolean;
   loadInstalled(): { count: number; errors: string[] };
   encode(manifest: MintAppmManifest): string;
   idFromName(name: string): string;
