@@ -33,6 +33,7 @@ import mintappm from '../apps/mintappm.mjs';
 import devlopermintssstore from '../apps/devlopermintssstore.mjs';
 import appzrunner from '../apps/appzrunner.mjs';
 import mintmedia from '../apps/mintmedia.mjs';
+import mintarchive from '../apps/mintarchive.mjs';
 import { BUNDLE_APPS } from '../apps/bundle-apps.mjs';
 import { PLACEHOLDER_APPS } from '../apps/placeholders.mjs';
 
@@ -70,6 +71,7 @@ export const APPS = [
   devlopermintssstore,
   appzrunner,
   mintmedia,
+  mintarchive,
   ...BUNDLE_APPS,
   ...PLACEHOLDER_APPS,
 ];

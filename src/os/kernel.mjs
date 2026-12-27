@@ -38,6 +38,7 @@ import { MintAppmRunner } from './appmrunner.mjs';
 import { MintAppz } from './appz.mjs';
 import { MintFileApi } from './fileapi.mjs';
 import { MintMedia, mediaKind } from './media.mjs';
+import { MintArchive, isArchiveFile } from './archive.mjs';
 import { ensureSystemOsTree } from './osfiles.mjs';
 import { APPS, DOCK_APPS, getApp } from './apps.mjs';
 
@@ -111,6 +112,9 @@ export class MintOS {
     this.media = new MintMedia(this.fs, this.fileApi);
     this.init.register({ id: 'mint-media', name: 'MintMedia', description: 'Media viewer for images, GIF, video and audio' });
     this.media.ensureSamples().catch((e) => console.warn('[MintSS] Media samples skipped:', e));
+    this.archive = new MintArchive(this.fs, this.mintZip, this.fileApi);
+    this.init.register({ id: 'mint-archive', name: 'MintArchive', description: 'Archive viewer for ZIP, TAR, TAR.GZ, RAR and GZ' });
+    this.archive.ensureSamples().catch((e) => console.warn('[MintSS] Archive samples skipped:', e));
     ensureSystemOsTree(this.fs);
     this.index = new MintIndex(this.fs, APPS);
     this.init.register({ id: 'mint-index', name: 'MintIndex', description: 'File and app search index' });
@@ -166,7 +170,7 @@ export class MintOS {
     this.init.register({ id: 'mint-init1b', name: 'MintInit1B', description: 'Session service stage' });
 
     this.init1a = this.init.createUnit('1a', { name: 'MintInit1A', description: 'System services' })
-      .add('mint-tree', 'mint-init', 'mint-kernel', 'mint-storage', 'mint-fs', 'mint-index', 'mint-uefi', 'mint-gl', 'mint-ver', 'mint-os', 'mint-lithium', 'mint-bm', 'mint-bootx64', 'mint-worker', 'mint-register', 'mint-appm', 'mint-zip', 'appm-runner', 'mint-appz', 'mint-fileapi', 'mint-media');
+      .add('mint-tree', 'mint-init', 'mint-kernel', 'mint-storage', 'mint-fs', 'mint-index', 'mint-uefi', 'mint-gl', 'mint-ver', 'mint-os', 'mint-lithium', 'mint-bm', 'mint-bootx64', 'mint-worker', 'mint-register', 'mint-appm', 'mint-zip', 'appm-runner', 'mint-appz', 'mint-fileapi', 'mint-media', 'mint-archive');
     this.init1b = this.init.createUnit('1b', { name: 'MintInit1B', description: 'Session services' })
       .add('mint-js', 'mint-wasm', 'mint-vm', 'mint-plusone', 'mint-store', 'mint-font', 'mint-cursor', 'mint-m', 'mint-wm', 'mint-desktop');
 
@@ -238,6 +242,7 @@ export class MintOS {
       .register('MintAppz', '3.0.0')
       .register('MintFileApi', '3.0.0')
       .register('MintMedia', '3.0.0')
+      .register('MintArchive', '3.0.0')
       .register('MintInit1A', '3.0.0')
       .register('MintInit1B', '3.0.0')
       .register('MintWorker', '3.0.0')
@@ -838,6 +843,7 @@ export class MintOS {
         return null;
       }
     }
+    if (isArchiveFile(path)) return this.openApp('mintarchive', { path });
     if (mediaKind(path)) return this.openApp('mintmedia', { path });
     return this.openApp('editor', { path });
   }

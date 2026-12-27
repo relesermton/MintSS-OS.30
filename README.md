@@ -135,6 +135,7 @@ Lab; Clock is another installable extra.
 - `.appm` applications: installable app packages — double-click in Files, use MintAppm, or `appm install` in the terminal
 - DevloperMintSStore: publish apps into Mint Store (dependencies: Appm Runner + MinZip)
 - MintMedia: view PNG/JPG/GIF/SVG/WebP images, MP4/WebM video and MP3/WAV/OGG audio (double-click in Files)
+- Archive Viewer: see inside ZIP/TAR/TAR.GZ/GZ archives and extract files (RAR5 listing; RAR extraction unsupported in browsers)
 - MintShell Tools-Expansion: `tools-expansion enable`, `import tools from kernel.mint.org`, variables (`Name = ExampleApp`, `$app`), `;` command chaining
 - `.appz` portable apps: executable packages that run directly without installing (JSON or ZIP)
 - MintVM stack machine with an assembler (`vm` in the terminal)
@@ -200,6 +201,7 @@ MintSS-OS-3.0/
    │  ├─ mintos.mjs         # MintOS: system identity
    │  ├─ lithium.mjs        # MintLithium: performance telemetry
    │  ├─ media.mjs          # MintMedia: media viewer core + samples
+   │  ├─ archive.mjs        # MintArchive: ZIP/TAR/TAR.GZ/RAR listing + extraction
    │  ├─ mintfont.mjs       # MintFont: typography presets
    │  ├─ mintcursor.mjs     # MintCursor: cursor themes
    │  ├─ mintvm.mjs         # MintVM: stack VM + assembler
@@ -243,6 +245,7 @@ MintSS-OS-3.0/
    │  ├─ devlopermintssstore.mjs
    │  ├─ appzrunner.mjs
    │  ├─ mintmedia.mjs
+   │  ├─ mintarchive.mjs
    │  └─ settings.mjs
    ├─ styles/
    │  ├─ base.css           # tokens, boot, lock, shared controls

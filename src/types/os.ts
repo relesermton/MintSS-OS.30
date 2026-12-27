@@ -795,6 +795,22 @@ export interface MintMedia {
   status(): { name: string; media: number };
 }
 
+export interface MintArchiveEntry {
+  name: string;
+  size: number;
+  type: 'file' | 'dir';
+  unextractable?: boolean;
+}
+
+export interface MintArchive {
+  listArchives(): string[];
+  list(path: string): Promise<MintArchiveEntry[]>;
+  extractEntry(archivePath: string, entryName: string, destDir: string): Promise<string>;
+  extractAll(archivePath: string, destDir: string): Promise<string[]>;
+  ensureSamples(): Promise<number>;
+  status(): { name: string; archives: number };
+}
+
 export interface MintWorker {
   size: number;
   run<T = unknown>(task: string, payload?: unknown, options?: { timeout?: number }): Promise<T>;
@@ -871,6 +887,7 @@ export interface MintOS {
   appz: MintAppz;
   fileApi: MintFileApi;
   media: MintMedia;
+  archive: MintArchive;
   notify(options: ToastOptions): void;
   openApp(id: AppId | string, options?: AppOpenOptions): WindowHandle | null;
   openFile(path: string): WindowHandle | null;

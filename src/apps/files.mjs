@@ -4,6 +4,7 @@ import {
   h, iconEl, basename, dirname, extname, formatBytes,
   promptDialog, confirmDialog, contextMenu,
 } from '../os/ui.mjs';
+import { isArchiveFile } from '../os/archive.mjs';
 
 const PLACES = [
   { label: 'Home', path: '/Home', icon: 'home' },
@@ -22,6 +23,7 @@ function visualFor(item) {
   const ext = extname(item.name);
   if (['md', 'txt', 'log'].includes(ext)) return { icon: 'file-text', color: '#38bdf8' };
   if (['js', 'mjs', 'ts', 'json', 'html', 'css', 'py', 'sh'].includes(ext)) return { icon: 'code', color: '#34d399' };
+  if (['zip', 'rar', 'tar', 'tgz', 'gz', '7z'].includes(ext)) return { icon: 'cube', color: '#f59e0b' };
   if (['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'avif', 'bmp', 'ico'].includes(ext)) return { icon: 'image', color: '#fb7185' };
   if (['mp4', 'webm', 'mov', 'm4v'].includes(ext)) return { icon: 'play', color: '#a78bfa' };
   if (['mp3', 'wav', 'ogg', 'flac', 'm4a', 'aac', 'opus'].includes(ext)) return { icon: 'music', color: '#c084fc' };
@@ -219,7 +221,7 @@ export default {
       const path = join(cwd, item.name);
       contextMenu([
         { label: 'Open', icon: item.type === 'dir' ? 'folder-open' : 'file-text', action: () => openItem(item) },
-        item.type === 'file' ? { label: item.name.toLowerCase().endsWith('.appz') ? 'Run .appz (no install)' : item.name.toLowerCase().endsWith('.appm') ? 'Install & open .appm' : MEDIA_EXTS.includes(extname(item.name).toLowerCase()) ? 'Open in MintMedia' : 'Open in MintPad', icon: item.name.toLowerCase().endsWith('.appz') ? 'play' : item.name.toLowerCase().endsWith('.appm') ? 'sparkles' : MEDIA_EXTS.includes(extname(item.name).toLowerCase()) ? 'image' : 'file-text', action: () => os.openFile(path) } : null,
+        item.type === 'file' ? { label: item.name.toLowerCase().endsWith('.appz') ? 'Run .appz (no install)' : item.name.toLowerCase().endsWith('.appm') ? 'Install & open .appm' : isArchiveFile(item.name) ? 'Open in Archive Viewer' : MEDIA_EXTS.includes(extname(item.name).toLowerCase()) ? 'Open in MintMedia' : 'Open in MintPad', icon: item.name.toLowerCase().endsWith('.appz') ? 'play' : item.name.toLowerCase().endsWith('.appm') ? 'sparkles' : isArchiveFile(item.name) ? 'cube' : MEDIA_EXTS.includes(extname(item.name).toLowerCase()) ? 'image' : 'file-text', action: () => os.openFile(path) } : null,
         item.type === 'file' ? { label: 'Download', icon: 'download', action: () => downloadItem(item) } : null,
         { separator: true },
         { label: 'Rename', icon: 'file-text', action: () => renameItem(item) },

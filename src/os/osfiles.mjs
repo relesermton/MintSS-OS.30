@@ -9,6 +9,7 @@ export const SYSTEM_OS_PATH = '/System/os';
 
 export const OS_FILES = [
   'appm.mjs',
+  'archive.mjs',
   'appmrunner.mjs',
   'appz.mjs',
   'apps.mjs',
@@ -49,6 +50,7 @@ export const OS_FILES = [
 
 const DESCRIPTIONS = {
   'appm.mjs': 'MintAppm: .appm application packages (install, launch, link)',
+  'archive.mjs': 'MintArchive: ZIP/TAR/TAR.GZ/RAR/GZ listing and extraction',
   'appmrunner.mjs': 'Appm Runner: runs and publishes .appm apps (MintAppm + MintZip)',
   'appz.mjs': 'MintAppz: portable .appz executables (run without installing)',
   'apps.mjs': 'App registry: every app manifest in MintSS',
