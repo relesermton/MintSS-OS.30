@@ -130,7 +130,7 @@ export default {
         print('  open, edit, theme, accent, wallpaper, date, whoami', 'term-dim');
         print('  uname, neofetch, history, clear, mint, reboot, shutdown, exit', 'term-dim');
         print('  core, init, storage, index, find, js, wasm, extras', 'term-dim');
-        print('  kernel, ver, about, lithium, font, vm, boot, gl, worker, appm', 'term-dim');
+        print('  kernel, ver, about, lithium, font, vm, boot, gl, worker, appm, appz', 'term-dim');
         print('Tip: Tab completes commands and paths · ↑↓ browses history', 'term-dim');
       },
       ls(args = []) {
@@ -426,6 +426,16 @@ export default {
         for (const e of bm.entries) print(`  ${e.selected ? '→' : ' '} ${e.id.padEnd(8)} ${e.name} · ${e.kernel}`);
         print(`MintBootX64 · ${x.arch} ${x.stage} · ${x.mode} · ${x.firmware}`, 'term-ok');
         print(`  ${x.note}`, 'term-dim');
+      },
+      async appz(args = []) {
+        const path = args[0] === 'run' ? args.slice(1).join(' ') : args.join(' ');
+        if (!path) { print('  usage: appz run <path.appz>   (runs without installing)', 'term-dim'); return; }
+        try {
+          const { manifest } = await os.appz.runFile(path, os);
+          print(`  running ${manifest.name} (.appz · no install)`, 'term-ok');
+        } catch (e) {
+          print('  ' + e.message, 'term-err');
+        }
       },
       appm(args = []) {
         const [sub, ...rest] = args;

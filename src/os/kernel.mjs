@@ -35,6 +35,7 @@ import { MintRegistry } from './registry.mjs';
 import { MintAppm } from './appm.mjs';
 import { MintZip } from './mintzip.mjs';
 import { MintAppmRunner } from './appmrunner.mjs';
+import { MintAppz } from './appz.mjs';
 import { ensureSystemOsTree } from './osfiles.mjs';
 import { APPS, DOCK_APPS, getApp } from './apps.mjs';
 
@@ -100,6 +101,9 @@ export class MintOS {
     this.appmRunner = new MintAppmRunner(this.appm, this.mintZip, this.storage);
     this.init.register({ id: 'mint-zip', name: 'MintZip', description: 'ZIP create/read for publishing apps' });
     this.init.register({ id: 'appm-runner', name: 'AppmRunner', description: 'Runs and publishes .appm applications' });
+    this.appz = new MintAppz(this.fs, this.mintZip);
+    this.init.register({ id: 'mint-appz', name: 'MintAppz', description: 'Portable .appz executables (run without installing)' });
+    this.appz.ensureSamples().catch((e) => console.warn('[MintSS] .appz samples skipped:', e));
     ensureSystemOsTree(this.fs);
     this.index = new MintIndex(this.fs, APPS);
     this.init.register({ id: 'mint-index', name: 'MintIndex', description: 'File and app search index' });
@@ -155,7 +159,7 @@ export class MintOS {
     this.init.register({ id: 'mint-init1b', name: 'MintInit1B', description: 'Session service stage' });
 
     this.init1a = this.init.createUnit('1a', { name: 'MintInit1A', description: 'System services' })
-      .add('mint-tree', 'mint-init', 'mint-kernel', 'mint-storage', 'mint-fs', 'mint-index', 'mint-uefi', 'mint-gl', 'mint-ver', 'mint-os', 'mint-lithium', 'mint-bm', 'mint-bootx64', 'mint-worker', 'mint-register', 'mint-appm', 'mint-zip', 'appm-runner');
+      .add('mint-tree', 'mint-init', 'mint-kernel', 'mint-storage', 'mint-fs', 'mint-index', 'mint-uefi', 'mint-gl', 'mint-ver', 'mint-os', 'mint-lithium', 'mint-bm', 'mint-bootx64', 'mint-worker', 'mint-register', 'mint-appm', 'mint-zip', 'appm-runner', 'mint-appz');
     this.init1b = this.init.createUnit('1b', { name: 'MintInit1B', description: 'Session services' })
       .add('mint-js', 'mint-wasm', 'mint-vm', 'mint-plusone', 'mint-store', 'mint-font', 'mint-cursor', 'mint-m', 'mint-wm', 'mint-desktop');
 
@@ -224,6 +228,7 @@ export class MintOS {
       .register('MintAppm', '3.0.0')
       .register('MintZip', '1.0.0')
       .register('AppmRunner', '3.0.0')
+      .register('MintAppz', '3.0.0')
       .register('MintInit1A', '3.0.0')
       .register('MintInit1B', '3.0.0')
       .register('MintWorker', '3.0.0')
@@ -808,6 +813,12 @@ export class MintOS {
   }
 
   openFile(path) {
+    if (String(path).toLowerCase().endsWith('.appz')) {
+      this.appz.runFile(path, this).catch((e) => {
+        this.notify({ title: 'Could not run .appz', message: e.message, icon: 'alert' });
+      });
+      return null;
+    }
     if (String(path).toLowerCase().endsWith('.appm')) {
       try {
         const manifest = this.appm.installFromFile(path);

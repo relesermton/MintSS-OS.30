@@ -27,6 +27,7 @@ import { h, iconEl } from './ui.mjs';
 export const APPM_FORMAT = 'mint-appm';
 export const APPM_VERSION = 1;
 export const APPM_KINDS = ['note', 'launch', 'link'];
+export const APPZ_FORMAT = 'mint-appz';
 
 export function appmIdFromName(name) {
   const slug = String(name || '').toLowerCase().trim()
@@ -39,8 +40,8 @@ function cleanManifest(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
     throw new Error('Invalid .appm: expected a JSON object');
   }
-  if (data.format !== APPM_FORMAT) {
-    throw new Error(`Not a .appm file (format must be "${APPM_FORMAT}")`);
+  if (data.format !== APPM_FORMAT && data.format !== APPZ_FORMAT) {
+    throw new Error(`Not a .appm/.appz file (format must be "${APPM_FORMAT}" or "${APPZ_FORMAT}")`);
   }
   if (data.version !== APPM_VERSION) {
     throw new Error(`Unsupported .appm version: ${data.version}`);
@@ -56,7 +57,7 @@ function cleanManifest(data) {
     throw new Error(`Unknown .appm kind "${kind}" (use note, launch or link)`);
   }
   const manifest = {
-    format: APPM_FORMAT,
+    format: data.format === APPZ_FORMAT ? APPZ_FORMAT : APPM_FORMAT,
     version: APPM_VERSION,
     id,
     name,

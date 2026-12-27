@@ -760,6 +760,14 @@ export interface MintAppmRunner {
   bumpVersion(version: string): string;
 }
 
+export interface MintAppz {
+  parse(input: string | Uint8Array): Promise<MintAppmManifest>;
+  runFile(path: string, os?: MintOS): Promise<{ manifest: MintAppmManifest; handle: unknown }>;
+  makePortableZip(manifest: MintAppmManifest): Promise<Uint8Array>;
+  ensureSamples(): Promise<number>;
+  status(): { name: string; runs: number; lastRunAt: number | null };
+}
+
 export interface MintWorker {
   size: number;
   run<T = unknown>(task: string, payload?: unknown, options?: { timeout?: number }): Promise<T>;
@@ -833,6 +841,7 @@ export interface MintOS {
   appm: MintAppm;
   mintZip: MintZip;
   appmRunner: MintAppmRunner;
+  appz: MintAppz;
   notify(options: ToastOptions): void;
   openApp(id: AppId | string, options?: AppOpenOptions): WindowHandle | null;
   openFile(path: string): WindowHandle | null;

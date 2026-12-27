@@ -102,6 +102,14 @@ export default {
           class: 'btn small', type: 'button',
           onclick: () => os.openApp(m.id),
         }, iconEl('play', 12), 'Open');
+        const appzBtn = h('button', {
+          class: 'btn small', type: 'button',
+          onclick: async () => {
+            const bytes = await os.appz.makePortableZip(m);
+            os.mintZip.download(`${m.id}.appz`, bytes);
+            status.textContent = `Exported ${m.id}.appz (portable — runs without installing).`;
+          },
+        }, iconEl('play', 12), 'Export .appz');
         const zipBtn = h('button', {
           class: 'btn small', type: 'button',
           onclick: async () => {
@@ -142,7 +150,7 @@ export default {
             h('div', { class: 'appm-row-name' }, m.name),
             h('div', { class: 'muted' }, `${m.id}.appm · v${rec.appVersion || '1.0.0'} · by ${rec.author || 'unknown'} · ${m.kind}`)),
           h('span', { class: 'grow' }),
-          openBtn, updateBtn, zipBtn, removeBtn
+          openBtn, updateBtn, zipBtn, appzBtn, removeBtn
         ));
       }
     };
