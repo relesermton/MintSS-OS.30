@@ -786,6 +786,13 @@ export interface MintFileApi {
   status(): { name: string; files: number; bytes: number };
 }
 
+export interface MintMedia {
+  listMedia(): string[];
+  urlFor(path: string): string;
+  ensureSamples(): Promise<number>;
+  status(): { name: string; media: number };
+}
+
 export interface MintWorker {
   size: number;
   run<T = unknown>(task: string, payload?: unknown, options?: { timeout?: number }): Promise<T>;
@@ -861,6 +868,7 @@ export interface MintOS {
   appmRunner: MintAppmRunner;
   appz: MintAppz;
   fileApi: MintFileApi;
+  media: MintMedia;
   notify(options: ToastOptions): void;
   openApp(id: AppId | string, options?: AppOpenOptions): WindowHandle | null;
   openFile(path: string): WindowHandle | null;

@@ -15,13 +15,16 @@ const PLACES = [
   { label: 'System', path: '/System', icon: 'shield' },
 ];
 
+const MEDIA_EXTS = ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'avif', 'bmp', 'ico', 'mp4', 'webm', 'mov', 'm4v', 'mp3', 'wav', 'ogg', 'flac', 'm4a', 'aac', 'opus'];
+
 function visualFor(item) {
   if (item.type === 'dir') return { icon: 'folder', color: '#fbbf24' };
   const ext = extname(item.name);
   if (['md', 'txt', 'log'].includes(ext)) return { icon: 'file-text', color: '#38bdf8' };
   if (['js', 'mjs', 'ts', 'json', 'html', 'css', 'py', 'sh'].includes(ext)) return { icon: 'code', color: '#34d399' };
-  if (['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp'].includes(ext)) return { icon: 'image', color: '#fb7185' };
-  if (['mp3', 'wav', 'ogg'].includes(ext)) return { icon: 'music', color: '#a78bfa' };
+  if (['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'avif', 'bmp', 'ico'].includes(ext)) return { icon: 'image', color: '#fb7185' };
+  if (['mp4', 'webm', 'mov', 'm4v'].includes(ext)) return { icon: 'play', color: '#a78bfa' };
+  if (['mp3', 'wav', 'ogg', 'flac', 'm4a', 'aac', 'opus'].includes(ext)) return { icon: 'music', color: '#c084fc' };
   return { icon: 'file', color: '#94a3b8' };
 }
 
@@ -45,6 +48,7 @@ export default {
     let history = [cwd];
     let hIndex = 0;
     let selected = null;
+    const thumbCache = new Map();
     let view = 'grid';
     let query = '';
 
@@ -215,7 +219,7 @@ export default {
       const path = join(cwd, item.name);
       contextMenu([
         { label: 'Open', icon: item.type === 'dir' ? 'folder-open' : 'file-text', action: () => openItem(item) },
-        item.type === 'file' ? { label: item.name.toLowerCase().endsWith('.appz') ? 'Run .appz (no install)' : item.name.toLowerCase().endsWith('.appm') ? 'Install & open .appm' : 'Open in MintPad', icon: item.name.toLowerCase().endsWith('.appz') ? 'play' : item.name.toLowerCase().endsWith('.appm') ? 'sparkles' : 'file-text', action: () => os.openFile(path) } : null,
+        item.type === 'file' ? { label: item.name.toLowerCase().endsWith('.appz') ? 'Run .appz (no install)' : item.name.toLowerCase().endsWith('.appm') ? 'Install & open .appm' : MEDIA_EXTS.includes(extname(item.name).toLowerCase()) ? 'Open in MintMedia' : 'Open in MintPad', icon: item.name.toLowerCase().endsWith('.appz') ? 'play' : item.name.toLowerCase().endsWith('.appm') ? 'sparkles' : MEDIA_EXTS.includes(extname(item.name).toLowerCase()) ? 'image' : 'file-text', action: () => os.openFile(path) } : null,
         item.type === 'file' ? { label: 'Download', icon: 'download', action: () => downloadItem(item) } : null,
         { separator: true },
         { label: 'Rename', icon: 'file-text', action: () => renameItem(item) },
@@ -261,6 +265,18 @@ export default {
         if (item.type === 'file') total += byteLength(item.content || '');
         const { icon, color } = visualFor(item);
         const meta = item.type === 'dir' ? 'Folder' : formatBytes(byteLength(item.content || ''));
+        let iconContent = iconEl(icon, 25);
+        if (item.type === 'file' && ['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'bmp', 'svg'].includes(extname(item.name).toLowerCase())) {
+          try {
+            const thumbPath = join(cwd, item.name);
+            let thumbUrl = thumbCache.get(thumbPath);
+            if (!thumbUrl) {
+              thumbUrl = os.media.urlFor(thumbPath);
+              thumbCache.set(thumbPath, thumbUrl);
+            }
+            iconContent = h('img', { class: 'ft-thumb', src: thumbUrl, alt: '' });
+          } catch (e) { /* keep the generic icon */ }
+        }
         const tile = h('button', {
           class: `file-tile${selected === item.name ? ' selected' : ''}`,
           type: 'button',
@@ -278,7 +294,7 @@ export default {
             itemMenu(item, e);
           },
         },
-        h('span', { class: 'ft-icon' }, iconEl(icon, 25)),
+        h('span', { class: 'ft-icon' }, iconContent),
         h('span', { class: 'file-name' }, item.name),
         h('span', { class: 'file-meta' }, meta)
         );

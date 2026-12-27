@@ -1342,3 +1342,23 @@ input[type="range"] { accent-color: var(--accent); }
 .appm-foot { padding: 0 18px 14px; font-size: 11px; }
 .btn.small { padding: 4px 8px; font-size: 10px; }
 .files-app.drag-over { outline: 2px dashed var(--accent); outline-offset: -6px; }
+
+/* ══ MintMedia viewer + Files thumbnails ════════════════════════ */
+.mintmedia-app { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.media-title { font-weight: 650; color: var(--text); font-size: 12.5px; }
+.media-path { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.media-stage { flex: 1; min-height: 0; overflow: auto; display: flex; align-items: flex-start; justify-content: center; padding: 16px; background: color-mix(in srgb, var(--bg) 88%, #000 12%); }
+.media-img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px; box-shadow: 0 10px 34px rgba(0,0,0,.35); }
+.media-video { max-width: 100%; max-height: 100%; border-radius: 10px; background: #000; box-shadow: 0 10px 34px rgba(0,0,0,.4); }
+.media-audio { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 34px 20px; color: var(--text-muted); width: min(520px, 100%); }
+.media-audio svg { color: var(--accent); }
+.media-audio-name { font-size: 14px; font-weight: 650; color: var(--text); }
+.media-audio audio { width: 100%; }
+.media-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; width: 100%; }
+.media-gallery-item { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text-muted); cursor: pointer; font: inherit; }
+.media-gallery-item:hover { background: var(--surface-3); color: var(--text); }
+.media-gallery-icon { display: grid; place-items: center; min-height: 64px; color: var(--accent); }
+.media-thumb { width: 120px; height: 84px; object-fit: cover; border-radius: 8px; }
+.media-gallery-name { font-size: 12px; font-weight: 600; color: var(--text); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.media-gallery-path { font-size: 10px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ft-thumb { width: 36px; height: 36px; object-fit: cover; border-radius: 8px; }
