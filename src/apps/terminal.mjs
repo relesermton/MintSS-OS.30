@@ -36,6 +36,15 @@ function formatUptime(ms) {
   return `${h ? `${h}h ` : ''}${m}m ${s % 60}s`;
 }
 
+const TOOLS_CATALOG = [
+  { id: 'appm-runner', name: 'Appm Runner', type: 'appm', desc: 'Runs and publishes .appm applications' },
+  { id: 'mint-zip', name: 'MintZip (MinZip)', type: 'appm', desc: 'ZIP create/read for .appm publishing' },
+  { id: 'devlopermintssstore', name: 'DevloperMintSStore', type: 'appm', desc: 'Publish apps into Mint Store' },
+  { id: 'mint-fileapi', name: 'MintFileApi', type: 'fs', desc: 'Import/download files between computer and MintFS' },
+  { id: 'mint-media', name: 'MintMedia', type: 'media', desc: 'View images, GIF, video and audio' },
+  { id: 'mint-register', name: 'MintRegister', type: 'registry', desc: 'Registry editor for HKEY_*_MINT hives' },
+];
+
 export default {
   id: 'terminal',
   name: 'Terminal',
@@ -123,6 +132,115 @@ export default {
 
     const err = (msg) => print(msg, 'term-err');
 
+    /* ── Tools-Expansion: variables, ; chaining, import/tools ── */
+    let shellVars = {};
+    try {
+      const storedVars = os.storage.get('terminal.vars');
+      if (storedVars && typeof storedVars === 'object') shellVars = storedVars;
+    } catch (e) { /* fresh shell */ }
+    let toolsExpansion = false;
+    try { toolsExpansion = os.storage.get('terminal.toolsExpansion') === true; } catch (e) { /* off by default */ }
+    let lastAssigned = null;
+
+    const persistVars = () => { try { os.storage.set('terminal.vars', shellVars); } catch (e) { /* ignore */ } };
+    const setExpansion = (on) => {
+      toolsExpansion = !!on;
+      try { os.storage.set('terminal.toolsExpansion', toolsExpansion); } catch (e) { /* ignore */ }
+    };
+    const loadImportedTools = () => {
+      try {
+        const v = os.storage.get('terminal.importedTools');
+        return new Set(Array.isArray(v) ? v : []);
+      } catch (e) { return new Set(); }
+    };
+    const saveImportedTools = (set) => {
+      try { os.storage.set('terminal.importedTools', [...set]); } catch (e) { /* ignore */ }
+    };
+    const requireExpansion = () => {
+      if (toolsExpansion) return true;
+      print('  Tools-Expansion is off. Enable it: tools-expansion enable', 'term-dim');
+      return false;
+    };
+
+    const expandVars = (line) => String(line)
+      .replace(/\$\{([A-Za-z_][\w]*)\}/g, (m, n) => (n in shellVars ? shellVars[n] : m))
+      .replace(/\$([A-Za-z_][\w]*)/g, (m, n) => (n in shellVars ? shellVars[n] : m))
+      .replace(/(^|[\s=]);([A-Za-z_][\w]*)/g, (m, pre, n) => pre + (n in shellVars ? shellVars[n] : n));
+
+    const splitCommands = (line) => {
+      const parts = [];
+      let cur = '';
+      let quote = null;
+      for (let i = 0; i < line.length; i++) {
+        const c = line[i];
+        if (quote) { cur += c; if (c === quote) quote = null; continue; }
+        if (c === '"' || c === "'") { quote = c; cur += c; continue; }
+        if (c === ';') { parts.push(cur); cur = ''; continue; }
+        cur += c;
+      }
+      parts.push(cur);
+      return parts;
+    };
+
+    const handleAssignment = (fragment) => {
+      const standalone = fragment.match(/^set-as\s+variable\s+([A-Za-z_][\w]*)$/i);
+      if (standalone) {
+        if (!requireExpansion()) return true;
+        if (!lastAssigned) { err('set-as: no previous assignment to copy'); return true; }
+        shellVars[standalone[1]] = lastAssigned.value;
+        persistVars();
+        print(`  ${standalone[1]} = ${lastAssigned.value}`, 'term-dim');
+        lastAssigned = { name: standalone[1], value: lastAssigned.value };
+        return true;
+      }
+      const m = fragment.match(/^(?:let\s+|set-as\s+variable\s+)?([A-Za-z_][\w]*)\s*=\s*(.+)$/);
+      if (!m) return false;
+      if (!requireExpansion()) return true;
+      let value = m[2].trim();
+      let alsoSet = null;
+      const suffix = value.match(/^(.*?)\s+set-as\s+variable\s+([A-Za-z_][\w]*)$/i);
+      if (suffix) { value = suffix[1].trim(); alsoSet = suffix[2]; }
+      value = value.replace(/^(['"])(.*)\1$/, '$2');
+      shellVars[m[1]] = value;
+      persistVars();
+      print(`  ${m[1]} = ${value}`, 'term-dim');
+      lastAssigned = { name: m[1], value };
+      if (alsoSet) {
+        shellVars[alsoSet] = value;
+        persistVars();
+        print(`  ${alsoSet} = ${value}`, 'term-dim');
+      }
+      return true;
+    };
+
+    const uninstallResolved = (rawTarget) => {
+      const token = String(rawTarget || '').replace(/^[$;]/, '').trim();
+      if (!token) { err('uninstall: missing app name/id'); return false; }
+      const slug = os.appm.idFromName(token);
+      const app = os.apps.find((a) => a.name.toLowerCase() === token.toLowerCase())
+        || os.apps.find((a) => a.id === token.toLowerCase())
+        || os.apps.find((a) => a.id === slug);
+      if (app && os.appm.isBuiltinApp(app.id)) {
+        err(`cannot uninstall built-in app "${app.id}"`);
+        return false;
+      }
+      const id = app ? app.id : slug;
+      if (os.appmRunner.unpublish(id, os)) {
+        print(`  uninstalled ${id}`, 'term-ok');
+        return true;
+      }
+      const svc = os.init.get(id);
+      if (svc && !svc.critical && svc.state === 'running') {
+        try {
+          os.init.stop(id);
+          print(`  tool disabled: ${id}`, 'term-ok');
+          return true;
+        } catch (e) { err(e.message); return false; }
+      }
+      err(`no installed .appm app "${token}"`);
+      return false;
+    };
+
     const commands = {
       help() {
         print('MintShell · built-in commands', 'term-ok');
@@ -131,6 +249,7 @@ export default {
         print('  uname, neofetch, history, clear, mint, reboot, shutdown, exit', 'term-dim');
         print('  core, init, storage, index, find, js, wasm, extras', 'term-dim');
         print('  kernel, ver, about, lithium, font, vm, boot, gl, worker, appm, appz', 'term-dim');
+        print('  tools-expansion enable · import tools from kernel.mint.org · tools type appm', 'term-dim');
         print('Tip: Tab completes commands and paths · ↑↓ browses history', 'term-dim');
       },
       ls(args = []) {
@@ -427,6 +546,86 @@ export default {
         print(`MintBootX64 · ${x.arch} ${x.stage} · ${x.mode} · ${x.firmware}`, 'term-ok');
         print(`  ${x.note}`, 'term-dim');
       },
+      'tools-expansion'(args = []) {
+        const sub = String(args[0] || 'status').toLowerCase();
+        if (sub === 'enable' || sub === 'on' || sub === 'true') {
+          setExpansion(true);
+          print('Tools-Expansion enabled. Now available: import tools …, tools type …, Name = value, set-as variable …, $var / ;var expansion, ; chaining.', 'term-ok');
+        } else if (sub === 'disable' || sub === 'off' || sub === 'false') {
+          setExpansion(false);
+          print('Tools-Expansion disabled.', 'term-dim');
+        } else if (sub === 'status' || sub === '') {
+          print(`Tools-Expansion is ${toolsExpansion ? 'enabled' : 'disabled'}. Usage: tools-expansion enable|disable`, 'term-dim');
+        } else {
+          err(`tools-expansion: unknown argument "${sub}" (use enable|disable|status)`);
+        }
+      },
+      enable(args = []) {
+        if (String(args[0] || '').toLowerCase() === 'tools-expansion') {
+          setExpansion(true);
+          print('Tools-Expansion enabled.', 'term-ok');
+        } else print('Usage: enable tools-expansion', 'term-dim');
+      },
+      disable(args = []) {
+        if (String(args[0] || '').toLowerCase() === 'tools-expansion') {
+          setExpansion(false);
+          print('Tools-Expansion disabled.', 'term-dim');
+        } else print('Usage: disable tools-expansion', 'term-dim');
+      },
+      async import(args = []) {
+        if (!requireExpansion()) return;
+        const lower = args.map((a) => String(a).toLowerCase());
+        if (!lower.includes('tools')) {
+          print('  usage: import tools from kernel.mint.org [type appm]', 'term-dim');
+          return;
+        }
+        const fromIdx = lower.indexOf('from');
+        const source = fromIdx >= 0 ? String(args[fromIdx + 1] || '') : '';
+        const host = source.replace(/^https?:\/\//, '').replace(/\/$/, '').toLowerCase();
+        if (host && host !== 'kernel.mint.org') {
+          print(`  import: only kernel.mint.org is supported (got ${source})`, 'term-err');
+          return;
+        }
+        const typeIdx = lower.indexOf('type');
+        const type = typeIdx >= 0 ? String(args[typeIdx + 1] || '').replace(/^[$;]/, '').toLowerCase() : '';
+        const wanted = type ? TOOLS_CATALOG.filter((t) => t.type === type) : TOOLS_CATALOG;
+        if (type && !wanted.length) {
+          print(`  no tools of type "${type}" at kernel.mint.org`, 'term-err');
+          return;
+        }
+        const imported = loadImportedTools();
+        for (const tool of wanted) imported.add(tool.id);
+        saveImportedTools(imported);
+        print(`Imported ${wanted.length} tool(s) from kernel.mint.org${type ? ` (type: ${type})` : ''} — local mirror, no network needed.`, 'term-ok');
+        for (const tool of wanted) {
+          print(`  ✓ ${tool.name} (${tool.id} · ${tool.type}) — ${tool.desc}`);
+        }
+      },
+      tools(args = []) {
+        if (!requireExpansion()) return;
+        const sub = String(args[0] || '').toLowerCase();
+        if (sub === 'type') {
+          const type = String(args[1] || '').replace(/^[$;]/, '').toLowerCase();
+          const list = type ? TOOLS_CATALOG.filter((t) => t.type === type) : TOOLS_CATALOG;
+          const imported = loadImportedTools();
+          print(`Tools${type ? ` · type: ${type}` : ''} · ${list.length} available at kernel.mint.org`, 'term-ok');
+          for (const tool of list) {
+            print(`  ${tool.id.padEnd(22)} ${tool.type.padEnd(10)} ${tool.name} — ${tool.desc}${imported.has(tool.id) ? ' [imported]' : ''}`);
+          }
+          return;
+        }
+        if (sub === 'uninstall') { uninstallResolved(args[1] || ''); return; }
+        if (sub === 'import') { commands.import(args.slice(1)); return; }
+        const imported = loadImportedTools();
+        print(`Imported tools · ${imported.size} imported`, 'term-ok');
+        if (!imported.size) {
+          print('  none yet — import tools from kernel.mint.org', 'term-dim');
+          return;
+        }
+        for (const tool of TOOLS_CATALOG.filter((t) => imported.has(t.id))) {
+          print(`  ✓ ${tool.name} (${tool.id} · ${tool.type})`);
+        }
+      },
       async appz(args = []) {
         const path = args[0] === 'run' ? args.slice(1).join(' ') : args.join(' ');
         if (!path) { print('  usage: appz run <path.appz>   (runs without installing)', 'term-dim'); return; }
@@ -438,7 +637,8 @@ export default {
         }
       },
       appm(args = []) {
-        const [sub, ...rest] = args;
+        const [rawSub, ...rest] = args;
+        const sub = String(rawSub || '').toLowerCase();
         if (sub === 'install' || sub === 'update') {
           const path = rest.join(' ');
           if (!path) { print('  usage: appm install <path.appm>', 'term-dim'); return; }
@@ -451,16 +651,15 @@ export default {
           }
           return;
         }
+        if (sub === 'tools') {
+          const [rawSub2, ...rest2] = rest;
+          if (String(rawSub2 || '').toLowerCase() === 'uninstall') { uninstallResolved(rest2[0] || ''); return; }
+          print('Appm tools: Appm Runner · MintZip (MinZip) · DevloperMintSStore', 'term-dim');
+          print('  usage: appm tools uninstall <app|$variable>', 'term-dim');
+          return;
+        }
         if (sub === 'remove' || sub === 'uninstall') {
-          const id = String(rest[0] || '').toLowerCase();
-          const app = os.apps.find((a) => a.id === id);
-          if (app && os.appm.isBuiltinApp(app.id)) {
-            print(`  cannot uninstall built-in app "${app.id}"`, 'term-err');
-          } else if (id && os.appmRunner.unpublish(id, os)) {
-            print(`  uninstalled ${id}`, 'term-ok');
-          } else {
-            print(`  no installed .appm app "${id}"`, 'term-err');
-          }
+          uninstallResolved(rest[0] || '');
           return;
         }
         if (sub === 'open') {
@@ -515,14 +714,28 @@ export default {
       if (history[history.length - 1] !== raw) history.push(raw);
       hIndex = history.length;
 
-      const [cmd, ...args] = tokenize(raw);
-      const fn = commands[cmd];
-      if (!fn) {
-        err(`mintsh: command not found: ${cmd}`);
-        print('Type “help” for a list of commands.', 'term-dim');
-      } else {
-        try { await fn(args, raw); }
-        catch (ex) { err(`mintsh: ${ex.message}`); }
+      const expanded = expandVars(raw);
+      const fragments = splitCommands(expanded).map((s) => s.trim()).filter(Boolean);
+      if (!fragments.length) fragments.push(expanded.trim());
+      for (const fragment of fragments) {
+        try {
+          if (handleAssignment(fragment)) continue;
+          const [rawCmd, ...args] = tokenize(fragment);
+          if (!rawCmd) continue;
+          const cmd = rawCmd.toLowerCase();
+          if ((cmd === 'enable' || cmd === 'disable') && String(args[0] || '').toLowerCase() === 'tools-expansion') {
+            setExpansion(cmd === 'enable');
+            print(`Tools-Expansion ${toolsExpansion ? 'enabled' : 'disabled'}.`, 'term-ok');
+            continue;
+          }
+          const fn = commands[cmd];
+          if (!fn) {
+            err(`mintsh: command not found: ${rawCmd}`);
+            print('Type “help” for a list of commands.', 'term-dim');
+          } else {
+            await fn(args, fragment);
+          }
+        } catch (ex) { err(`mintsh: ${ex.message}`); }
       }
       updatePrompt();
       scroll();

@@ -135,6 +135,7 @@ Lab; Clock is another installable extra.
 - `.appm` applications: installable app packages — double-click in Files, use MintAppm, or `appm install` in the terminal
 - DevloperMintSStore: publish apps into Mint Store (dependencies: Appm Runner + MinZip)
 - MintMedia: view PNG/JPG/GIF/SVG/WebP images, MP4/WebM video and MP3/WAV/OGG audio (double-click in Files)
+- MintShell Tools-Expansion: `tools-expansion enable`, `import tools from kernel.mint.org`, variables (`Name = ExampleApp`, `$app`), `;` command chaining
 - `.appz` portable apps: executable packages that run directly without installing (JSON or ZIP)
 - MintVM stack machine with an assembler (`vm` in the terminal)
 - MintBM boot manager and MintBootX64 web boot stage
