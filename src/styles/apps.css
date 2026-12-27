@@ -1341,3 +1341,4 @@ input[type="range"] { accent-color: var(--accent); }
 .appm-url { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--accent); word-break: break-all; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; box-sizing: border-box; }
 .appm-foot { padding: 0 18px 14px; font-size: 11px; }
 .btn.small { padding: 4px 8px; font-size: 10px; }
+.files-app.drag-over { outline: 2px dashed var(--accent); outline-offset: -6px; }

@@ -768,6 +768,24 @@ export interface MintAppz {
   status(): { name: string; runs: number; lastRunAt: number | null };
 }
 
+export interface MintImportedFile {
+  name: string;
+  path: string;
+  size: number;
+  encoding: 'text' | 'base64';
+}
+
+export interface MintFileApi {
+  importFiles(files: FileList | File[], dir?: string): Promise<MintImportedFile[]>;
+  downloadFile(path: string): number;
+  fileBytes(path: string): Uint8Array;
+  list(dir?: string): unknown[];
+  read(path: string): string;
+  write(path: string, content: string): string;
+  exists(path: string): boolean;
+  status(): { name: string; files: number; bytes: number };
+}
+
 export interface MintWorker {
   size: number;
   run<T = unknown>(task: string, payload?: unknown, options?: { timeout?: number }): Promise<T>;
@@ -842,6 +860,7 @@ export interface MintOS {
   mintZip: MintZip;
   appmRunner: MintAppmRunner;
   appz: MintAppz;
+  fileApi: MintFileApi;
   notify(options: ToastOptions): void;
   openApp(id: AppId | string, options?: AppOpenOptions): WindowHandle | null;
   openFile(path: string): WindowHandle | null;

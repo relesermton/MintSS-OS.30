@@ -68,12 +68,16 @@ export default {
       h('div', { class: 'files-search' }, iconEl('search', 13), searchInput),
       h('div', { class: 'segmented view-toggle' }, gridBtn, listBtn),
       h('span', { class: 'grow' }),
+      h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Import from computer', title: 'Import from your computer' }, iconEl('external', 15)),
+      h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Download to computer', title: 'Download to your computer' }, iconEl('download', 15)),
       h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'New folder', title: 'New folder' }, iconEl('folder', 15)),
       h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'New file', title: 'New file' }, iconEl('plus', 15))
     );
 
+    const fileInput = h('input', { class: 'hidden', type: 'file', multiple: true, 'aria-label': 'Import files from your computer' });
     const root = h('div', { class: 'app files-app' },
       toolbar,
+      fileInput,
       h('div', { class: 'files-body' }, side, main),
       h('div', { class: 'app-statusbar' }, statusLeft, statusRight, h('span', { class: 'grow' }), h('span', {}, 'MintFS'))
     );
@@ -200,13 +204,11 @@ export default {
 
     const downloadItem = (item) => {
       if (item.type !== 'file') return;
-      const blob = new Blob([item.content || ''], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = h('a', { href: url, download: item.name });
-      document.body.append(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      try {
+        os.fileApi.downloadFile(join(cwd, item.name));
+      } catch (err) {
+        os.notify({ title: 'Could not download', message: err.message, icon: 'alert' });
+      }
     };
 
     const itemMenu = (item, e) => {
@@ -325,6 +327,45 @@ export default {
     searchInput.addEventListener('input', () => { query = searchInput.value; render(); });
     toolbar.querySelector('[aria-label="New folder"]').addEventListener('click', newFolder);
     toolbar.querySelector('[aria-label="New file"]').addEventListener('click', newFile);
+
+    const importFromComputer = async (fileList) => {
+      const files = [...(fileList || [])];
+      if (!files.length) return;
+      try {
+        const results = await os.fileApi.importFiles(files, cwd);
+        os.notify({
+          title: 'Imported',
+          message: `${results.length} file${results.length === 1 ? '' : 's'} → ${cwd}`,
+          icon: 'download', timeout: 2800,
+        });
+        render();
+      } catch (err) {
+        os.notify({ title: 'Import failed', message: err.message, icon: 'alert' });
+      }
+    };
+    toolbar.querySelector('[aria-label="Import from computer"]').addEventListener('click', () => fileInput.click());
+    toolbar.querySelector('[aria-label="Download to computer"]').addEventListener('click', () => {
+      if (!selected) {
+        os.notify({ title: 'Select a file first', message: 'Click a file, then Download.', icon: 'download', timeout: 2400 });
+        return;
+      }
+      try {
+        os.fileApi.downloadFile(join(cwd, selected));
+      } catch (err) {
+        os.notify({ title: 'Could not download', message: err.message, icon: 'alert' });
+      }
+    });
+    fileInput.addEventListener('change', () => {
+      importFromComputer(fileInput.files);
+      fileInput.value = '';
+    });
+    root.addEventListener('dragover', (e) => { e.preventDefault(); root.classList.add('drag-over'); });
+    root.addEventListener('dragleave', () => root.classList.remove('drag-over'));
+    root.addEventListener('drop', (e) => {
+      e.preventDefault();
+      root.classList.remove('drag-over');
+      if (e.dataTransfer) importFromComputer(e.dataTransfer.files);
+    });
 
     grid.addEventListener('keydown', (e) => {
       let item = null;

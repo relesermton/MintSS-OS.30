@@ -272,6 +272,30 @@ MintSS's disk.
 
 ---
 
+## File API
+
+Move files between your computer and MintFS:
+
+- **Files app:** Import button (or drag & drop onto a Files window) brings files from your computer into the current folder. Right-click a file → **Download**, or select a file and use the toolbar download button, to save it back to your computer.
+- **JS API** (available in every app, the devtools console, and scripts):
+
+  ```js
+  const results = await window.mintss.fileApi.importFiles(files, '/Home/Downloads');
+  window.mintss.fileApi.downloadFile('/Home/Projects/hello.appm');
+  window.mintss.fileApi.list('/Home'); // plus read / write / exists passthroughs
+  ```
+
+  Binary files that are not valid UTF-8 are stored base64-marked inside MintFS and restored byte-for-byte on download (`.appz` files round-trip too).
+- **HTTP API** (dev server only — `./serve.sh`; paths are confined to the project folder):
+
+  | Method | Path | Description |
+  | --- | --- | --- |
+  | `GET` | `/api/files?path=src/os` | JSON listing of a project folder |
+  | `GET` | `/api/download?path=README.md` | Download a project file |
+  | `POST` | `/api/upload?path=notes/hello.txt` | Upload a raw body to a project path (max 25 MB) |
+
+  The HTTP API does not run on GitHub Pages (static hosting) — the JS API works everywhere.
+
 ## Adding an app
 
 Create `src/apps/my-app.mjs`:
