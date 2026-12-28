@@ -72,7 +72,7 @@ export class BaseCssValidation {
     if (!doc) return this._finish(results, started);
 
     // Stylesheets loaded
-    const sheetNames = ['base.css', 'desktop.css', 'windows.css', 'apps.css'];
+    const sheetNames = ['base.css', 'base_css2.css', 'desktop.css', 'windows.css', 'apps.css'];
     const missingSheets = sheetNames.filter((n) => !this._sheet(n));
     check(
       'sheets-loaded',
@@ -85,6 +85,11 @@ export class BaseCssValidation {
     const rules = this._rules(baseSheet);
     check('base-readable', 'base.css rules readable (same-origin)', !!rules,
       rules ? `${rules.length} rules` : 'cssRules inaccessible');
+
+    const base2Rules = this._rules(this._sheet('base_css2.css'));
+    check('base-css2-readable', 'base_css2.css rules readable (same-origin)',
+      !!base2Rules && base2Rules.length > 0,
+      base2Rules ? `${base2Rules.length} rules` : 'cssRules inaccessible');
 
     if (rules) {
       const rootRules = rules.filter((r) => r.selectorText && r.selectorText.includes(':root'));

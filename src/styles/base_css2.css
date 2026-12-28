@@ -1,0 +1,44 @@
+/* ═══════════════════════════════════════════════════════════════
+   MintSS OS 3.0 · base_css2.css
+   Second base layer, loaded right after base.css (before
+   desktop.css / windows.css / apps.css). Document- and
+   touch-level defaults that don't belong to base.css conflicts:
+   mobile text sizing, tap behaviour, scroll chaining and the
+   [hidden] utility. Validated by BASE_CSS_VALIDATION.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Stop mobile browsers inflating/flashing text around the UI */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none; /* no pull-to-refresh / bounce over the OS */
+}
+
+/* Buttons respond instantly (no double-tap zoom delay) */
+button {
+  touch-action: manipulation;
+}
+
+/* The hidden attribute always wins, even over component display */
+[hidden] {
+  display: none !important;
+}
+
+/* Mouse/touch focus gets no outline; keyboard focus-visible keeps base.css's ring */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Images are content, not drag sources (avoids native drag ghosts in the UI) */
+img {
+  -webkit-user-drag: none;
+}
+
+/* Text areas keep their own scrolling instead of chaining to the page */
+textarea {
+  overscroll-behavior: contain;
+}

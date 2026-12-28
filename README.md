@@ -284,6 +284,7 @@ MintSS-OS-3.0/
    │  └─ settings.mjs
    ├─ styles/
    │  ├─ base.css           # tokens, boot, lock, shared controls
+   │  ├─ base_css2.css      # second base layer: touch/document defaults
    │  ├─ desktop.css        # wallpaper, top bar, dock, menus, toasts
    │  ├─ windows.css        # window chrome and interactions
    │  └─ apps.css           # app-specific UI
