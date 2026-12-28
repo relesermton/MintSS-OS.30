@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/mint-logo.png" width="150" alt="MintSS logo" />
+</p>
+
 # MintSS OS 3.0 🌿
 
 **A fresh little desktop that runs entirely in your browser.**
@@ -12,6 +16,19 @@ MintInit1B, MintDesktop, MintTree and MintWorker. No backend, no accounts, no tr
 your browser.
 
 ![MintSS](https://img.shields.io/badge/MintSS-3.0.0-34d399?style=flat-square) ![Runtime](https://img.shields.io/badge/runtime-browser-38bdf8?style=flat-square) ![No build step](https://img.shields.io/badge/build-none%20needed-a78bfa?style=flat-square)
+
+## Screenshots
+
+<table>
+  <tr>
+    <td><img src="assets/screenshots/desktop.png" width="100%" alt="MintSS desktop" /></td>
+    <td><img src="assets/screenshots/calendar.png" width="100%" alt="Calendar app" /></td>
+  </tr>
+  <tr>
+    <td><img src="assets/screenshots/photos.png" width="100%" alt="Photos app" /></td>
+    <td><img src="assets/screenshots/dos.png" width="100%" alt="MS-DOS mode (F1)" /></td>
+  </tr>
+</table>
 
 ---
 
