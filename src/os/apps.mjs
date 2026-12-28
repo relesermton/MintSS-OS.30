@@ -34,6 +34,8 @@ import devlopermintssstore from '../apps/devlopermintssstore.mjs';
 import appzrunner from '../apps/appzrunner.mjs';
 import mintmedia from '../apps/mintmedia.mjs';
 import mintarchive from '../apps/mintarchive.mjs';
+import calendar from '../apps/calendar.mjs';
+import photos from '../apps/photos.mjs';
 import { BUNDLE_APPS } from '../apps/bundle-apps.mjs';
 
 export const APPS = [
@@ -71,6 +73,8 @@ export const APPS = [
   appzrunner,
   mintmedia,
   mintarchive,
+  calendar,
+  photos,
   ...BUNDLE_APPS,
 ];
 

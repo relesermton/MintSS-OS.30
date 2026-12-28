@@ -221,7 +221,7 @@ export default {
       const path = join(cwd, item.name);
       contextMenu([
         { label: 'Open', icon: item.type === 'dir' ? 'folder-open' : 'file-text', action: () => openItem(item) },
-        item.type === 'file' ? { label: item.name.toLowerCase().endsWith('.appz') ? 'Run .appz (no install)' : item.name.toLowerCase().endsWith('.appm') ? 'Install & open .appm' : isArchiveFile(item.name) ? 'Open in Archive Viewer' : MEDIA_EXTS.includes(extname(item.name).toLowerCase()) ? 'Open in MintMedia' : 'Open in MintPad', icon: item.name.toLowerCase().endsWith('.appz') ? 'play' : item.name.toLowerCase().endsWith('.appm') ? 'sparkles' : isArchiveFile(item.name) ? 'cube' : MEDIA_EXTS.includes(extname(item.name).toLowerCase()) ? 'image' : 'file-text', action: () => os.openFile(path) } : null,
+        item.type === 'file' ? { label: item.name.toLowerCase().endsWith('.appz') ? 'Run .appz (no install)' : item.name.toLowerCase().endsWith('.appm') ? 'Install & open .appm' : isArchiveFile(item.name) ? 'Open in Archive Viewer' : ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'avif', 'bmp', 'ico'].includes(extname(item.name).toLowerCase()) ? 'Open in Photos' : MEDIA_EXTS.includes(extname(item.name).toLowerCase()) ? 'Open in MintMedia' : 'Open in MintPad', icon: item.name.toLowerCase().endsWith('.appz') ? 'play' : item.name.toLowerCase().endsWith('.appm') ? 'sparkles' : isArchiveFile(item.name) ? 'cube' : MEDIA_EXTS.includes(extname(item.name).toLowerCase()) ? 'image' : 'file-text', action: () => os.openFile(path) } : null,
         item.type === 'file' ? { label: 'Download', icon: 'download', action: () => downloadItem(item) } : null,
         { separator: true },
         { label: 'Rename', icon: 'file-text', action: () => renameItem(item) },

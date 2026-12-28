@@ -135,6 +135,7 @@ Lab; Clock is another installable extra.
 - `.appm` applications: installable app packages — double-click in Files, use MintAppm, or `appm install` in the terminal
 - DevloperMintSStore: publish apps into Mint Store (dependencies: Appm Runner + MinZip)
 - MintMedia: view PNG/JPG/GIF/SVG/WebP images, MP4/WebM video and MP3/WAV/OGG audio (double-click in Files)
+- Calendar app with per-day events, and Photos app (gallery + slideshow for all images; images open in Photos)
 - Archive Viewer: see inside ZIP/TAR/TAR.GZ/GZ archives and extract files (RAR5 listing; RAR extraction unsupported in browsers)
 - Press **F1** on the boot/lock screen for an **MS-DOS** mode (`dir`, `cd`, `type`, `tree`, `exit`…)
 - MintShell Tools-Expansion: `tools-expansion enable`, `import tools from kernel.mint.org`, variables (`Name = ExampleApp`, `$app`), `;` command chaining
@@ -246,6 +247,8 @@ MintSS-OS-3.0/
    │  ├─ appzrunner.mjs
    │  ├─ mintmedia.mjs
    │  ├─ mintarchive.mjs
+   │  ├─ calendar.mjs
+   │  ├─ photos.mjs
    │  └─ settings.mjs
    ├─ styles/
    │  ├─ base.css           # tokens, boot, lock, shared controls

@@ -1123,7 +1123,9 @@ export class MintOS {
       }
     }
     if (isArchiveFile(path)) return this.openApp('mintarchive', { path });
-    if (mediaKind(path)) return this.openApp('mintmedia', { path });
+    const mediaKindOfPath = mediaKind(path);
+    if (mediaKindOfPath === 'image') return this.openApp('photos', { path });
+    if (mediaKindOfPath) return this.openApp('mintmedia', { path });
     return this.openApp('editor', { path });
   }
 
