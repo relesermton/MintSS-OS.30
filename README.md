@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/mint-logo.png" width="150" alt="MintSS logo" />
+  <img src="https://github.com/relesermton/MintSS-OS.30/blob/main/assets/icon.svg" width="150" alt="MintSS logo" />
 </p>
 
 # MintSS OS 3.0 🌿
