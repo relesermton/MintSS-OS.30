@@ -718,6 +718,19 @@ export class MintOS {
 
   bindTopbar() {
     this.startBtn.addEventListener('click', () => this.toggleStartMenu());
+    this.startBtn.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      contextMenu([
+        { label: 'MintPartition', icon: 'database', action: () => this.openApp('mintpartition') },
+        { label: 'MintExtarasfeature', icon: 'sparkles', action: () => this.openApp('mintextrasfeature') },
+        { label: 'MintAppManager', icon: 'grid', action: () => this.openApp('mintappmanager') },
+        { label: 'MintPowerShell', icon: 'terminal', action: () => this.openApp('mintpowershell') },
+        { label: 'MintDevice Manager', icon: 'cpu', action: () => this.openApp('mintdevicemanager') },
+        { separator: true },
+        { label: 'Mint Store', icon: 'store', action: () => this.openApp('store') },
+        { label: 'Lock screen', icon: 'lock', action: () => this.lock() },
+      ], { x: e.clientX, y: e.clientY });
+    });
     this.clockBtn.addEventListener('click', () => this.toggleCalendar());
     this.userBtn.addEventListener('click', () => this.toggleUserMenu());
 

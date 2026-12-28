@@ -1388,3 +1388,14 @@ input[type="range"] { accent-color: var(--accent); }
 
 /* ══ Photos app ═════════════════════════════════════════════════ */
 .photos-app { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+
+/* ══ MintPowerShell ═════════════════════════════════════════════ */
+.mintpowershell-app { display: flex; flex-direction: column; height: 100%; min-height: 0; background: #012456; color: #e8e8e8; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.ps-toolbar { background: rgba(0,0,0,.18); border-bottom-color: rgba(255,255,255,.14); }
+.ps-output { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px; font-size: 13px; line-height: 1.45; }
+.ps-output > div { white-space: pre-wrap; word-break: break-all; }
+.ps-error { color: #ff9a9a; }
+.ps-dim { color: #9db8dd; }
+.ps-promptline { display: flex; align-items: center; gap: 8px; padding: 8px 14px 12px; }
+.ps-prompt { color: #ffffff; white-space: pre; font-weight: 600; }
+.ps-input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: #ffffff; font: inherit; caret-color: #ffffff; }

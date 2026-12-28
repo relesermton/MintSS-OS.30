@@ -34,6 +34,11 @@ import devlopermintssstore from '../apps/devlopermintssstore.mjs';
 import appzrunner from '../apps/appzrunner.mjs';
 import mintmedia from '../apps/mintmedia.mjs';
 import mintarchive from '../apps/mintarchive.mjs';
+import mintpartition from '../apps/mintpartition.mjs';
+import mintextrasfeature from '../apps/mintextrasfeature.mjs';
+import mintappmanager from '../apps/mintappmanager.mjs';
+import mintpowershell from '../apps/mintpowershell.mjs';
+import mintdevicemanager from '../apps/mintdevicemanager.mjs';
 import calendar from '../apps/calendar.mjs';
 import photos from '../apps/photos.mjs';
 import { BUNDLE_APPS } from '../apps/bundle-apps.mjs';
@@ -73,6 +78,11 @@ export const APPS = [
   appzrunner,
   mintmedia,
   mintarchive,
+  mintpartition,
+  mintextrasfeature,
+  mintappmanager,
+  mintpowershell,
+  mintdevicemanager,
   calendar,
   photos,
   ...BUNDLE_APPS,
