@@ -71,6 +71,7 @@ export const WALLPAPERS = [
 
 export const DEFAULTS = Object.freeze({
   username: 'Mint User',
+  profilePicture: '',
   theme: 'dark',
   accent: 'mint',
   wallpaper: 'mint-dusk',
@@ -134,6 +135,9 @@ export class SettingsStore {
 
   _sanitize(data) {
     data.username = this._cleanUsername(data.username);
+    if (typeof data.profilePicture !== 'string' || !data.profilePicture.startsWith('data:image/')) {
+      data.profilePicture = '';
+    }
     if (typeof data.password === 'boolean') {
       data.password = data.password ? 'true' : '';
     } else if (typeof data.password === 'string') {
@@ -160,6 +164,9 @@ export class SettingsStore {
   set(patch) {
     const cleanPatch = { ...patch };
     if ('username' in cleanPatch) cleanPatch.username = this._cleanUsername(cleanPatch.username);
+    if ('profilePicture' in cleanPatch && (typeof cleanPatch.profilePicture !== 'string' || !cleanPatch.profilePicture.startsWith('data:image/'))) {
+      cleanPatch.profilePicture = '';
+    }
     if (typeof cleanPatch.password === 'boolean') {
       cleanPatch.password = cleanPatch.password ? 'true' : '';
     } else if (typeof cleanPatch.password === 'string') {

@@ -281,10 +281,23 @@ export class MintOS {
     const name = (cleanedName && cleanedName.toLowerCase() !== 'true' && cleanedName.toLowerCase() !== 'false')
       ? cleanedName
       : 'Mint User';
+    const picture = this.settings.get('profilePicture');
+    const applyAvatar = (el) => {
+      if (!el) return;
+      if (typeof picture === 'string' && picture.startsWith('data:image/')) {
+        const img = document.createElement('img');
+        img.className = 'avatar-img';
+        img.alt = '';
+        img.src = picture;
+        el.replaceChildren(img);
+      } else {
+        el.textContent = name.slice(0, 1).toUpperCase();
+      }
+    };
     this.topbarName.textContent = name;
-    this.topbarAvatar.textContent = name.slice(0, 1).toUpperCase();
+    applyAvatar(this.topbarAvatar);
     this.lockName.textContent = name;
-    this.lockAvatar.textContent = name.slice(0, 1).toUpperCase();
+    applyAvatar(this.lockAvatar);
   }
 
   tick() {
@@ -302,7 +315,7 @@ export class MintOS {
   }
 
   onSettingsChanged(changed) {
-    if ('username' in changed) this.updateUser();
+    if ('username' in changed || 'profilePicture' in changed) this.updateUser();
     if ('firstRun' in changed && this.currentMenu?.classList.contains('start-menu')) {
       // no-op: the tour is read on unlock
     }
@@ -1018,11 +1031,13 @@ export class MintOS {
     const startName = (startCleaned && startCleaned.toLowerCase() !== 'true' && startCleaned.toLowerCase() !== 'false')
       ? startCleaned
       : 'Mint User';
+    const startPicture = this.settings.get('profilePicture');
+    const startHasPicture = typeof startPicture === 'string' && startPicture.startsWith('data:image/');
     const userBtn = h('button', {
       class: 'start-user', type: 'button', title: 'Account settings',
       onclick: () => { this.hideMenu(); this.openApp('settings', { tab: 'desktop' }); },
     },
-    h('span', { class: 'user-avatar' }, startName.slice(0, 1).toUpperCase()),
+    h('span', { class: 'user-avatar' }, startHasPicture ? h('img', { class: 'avatar-img', src: startPicture, alt: '' }) : startName.slice(0, 1).toUpperCase()),
     h('span', { class: 'start-user-name' }, startName)
     );
 
@@ -1100,6 +1115,8 @@ export class MintOS {
     const name = (cleanedName && cleanedName.toLowerCase() !== 'true' && cleanedName.toLowerCase() !== 'false')
       ? cleanedName
       : 'Mint User';
+    const userPicture = this.settings.get('profilePicture');
+    const userHasPicture = typeof userPicture === 'string' && userPicture.startsWith('data:image/');
     const item = (label, icon, action, danger = false) => h('button', {
       class: `menu-item${danger ? ' danger' : ''}`, type: 'button',
       onclick: () => { this.hideMenu(); action(); },
@@ -1107,7 +1124,7 @@ export class MintOS {
 
     return h('div', { class: 'popover user-menu', role: 'dialog', 'aria-label': 'User menu' },
       h('div', { class: 'pop-head' },
-        h('span', { class: 'user-avatar' }, name.slice(0, 1).toUpperCase()),
+        h('span', { class: 'user-avatar' }, userHasPicture ? h('img', { class: 'avatar-img', src: userPicture, alt: '' }) : name.slice(0, 1).toUpperCase()),
         h('div', {},
           h('div', { class: 'pop-head-name' }, name),
           h('div', { class: 'pop-head-sub' }, 'Local MintSS account')

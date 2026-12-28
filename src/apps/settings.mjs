@@ -1,10 +1,11 @@
 /* MintSS OS 3.0 · Settings */
 
 import {
-  h, iconEl, logo, formatBytes, confirmDialog, promptDialog,
+  h, iconEl, logo, formatBytes, confirmDialog, promptDialog, contextMenu,
 } from '../os/ui.mjs';
 import { ACCENTS, WALLPAPERS } from '../os/settings.mjs';
 import { REG_PASSWORD_PATH, REG_PASSWORD_VALUE } from '../os/registry.mjs';
+import { mediaKind, mimeFor } from '../os/media.mjs';
 
 const TABS = [
   { id: 'appearance', label: 'Appearance', icon: 'palette' },
@@ -65,7 +66,45 @@ export default {
         ? cleanedName
         : 'Mint User';
       sideName.textContent = name;
-      avatar.textContent = name.slice(0, 1).toUpperCase();
+      const picture = settings.get('profilePicture');
+      if (typeof picture === 'string' && picture.startsWith('data:image/')) {
+        avatar.replaceChildren(h('img', { class: 'avatar-img', src: picture, alt: '' }));
+      } else {
+        avatar.textContent = name.slice(0, 1).toUpperCase();
+      }
+    };
+
+    const downscaleImage = async (blob) => {
+      const url = URL.createObjectURL(blob);
+      try {
+        const img = await new Promise((resolve, reject) => {
+          const i = new Image();
+          i.onload = () => resolve(i);
+          i.onerror = () => reject(new Error('Could not read that image file.'));
+          i.src = url;
+        });
+        const max = 256;
+        const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL('image/jpeg', 0.85);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    };
+
+    const setPictureFromBlob = async (blob) => {
+      try {
+        const dataUrl = await downscaleImage(blob);
+        settings.update('profilePicture', dataUrl);
+        syncUser();
+        renderMain();
+        os.notify({ title: 'Profile picture updated', message: 'Shown on the lock screen, top bar and menus.', icon: 'user' });
+      } catch (e) {
+        os.notify({ title: 'Could not set picture', message: e.message, icon: 'alert' });
+      }
     };
 
     const row = (title, desc, control) => h('div', { class: 'setting-row' },
@@ -184,7 +223,73 @@ export default {
         },
       });
 
-      return panel('Desktop', 'Your name, your editor, your welcome tour.',
+      const picture = settings.get('profilePicture');
+      const hasPicture = typeof picture === 'string' && picture.startsWith('data:image/');
+      const picPreview = h('span', { class: 'user-avatar profile-pic-preview' },
+        hasPicture
+          ? h('img', { class: 'avatar-img', src: picture, alt: '' })
+          : (settings.get('username') || 'M').slice(0, 1).toUpperCase());
+      const picInput = h('input', {
+        class: 'hidden', type: 'file', accept: 'image/*',
+        'aria-label': 'Profile picture file',
+      });
+      picInput.addEventListener('change', async () => {
+        const file = picInput.files && picInput.files[0];
+        picInput.value = '';
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          os.notify({ title: 'Not an image', message: 'Choose a PNG, JPG, GIF or WebP file.', icon: 'alert' });
+          return;
+        }
+        await setPictureFromBlob(file);
+      });
+      const changePicBtn = h('button', {
+        class: 'btn', type: 'button',
+        onclick: () => picInput.click(),
+      }, iconEl('image', 13), 'Change picture');
+      const choosePicBtn = h('button', {
+        class: 'btn', type: 'button',
+        onclick: (e) => {
+          const images = os.media.listMedia().filter((p) => mediaKind(p) === 'image');
+          if (!images.length) {
+            os.notify({ title: 'No photos yet', message: 'Import an image in Files first, or use Change picture.', icon: 'image' });
+            return;
+          }
+          const r = e.currentTarget.getBoundingClientRect();
+          contextMenu(images.slice(0, 12).map((p) => ({
+            label: p.split('/').pop(),
+            icon: 'image',
+            action: async () => {
+              try {
+                const bytes = os.fileApi.fileBytes(p);
+                await setPictureFromBlob(new Blob([bytes], { type: mimeFor(p) }));
+              } catch (err) {
+                os.notify({ title: 'Could not set picture', message: err.message, icon: 'alert' });
+              }
+            },
+          })), { x: r.left, y: r.bottom + 4 });
+        },
+      }, iconEl('folder', 13), 'Choose from MintFS');
+      const removePicBtn = hasPicture
+        ? h('button', {
+          class: 'btn danger', type: 'button',
+          onclick: () => {
+            settings.update('profilePicture', '');
+            syncUser();
+            renderMain();
+            os.notify({ title: 'Profile picture removed', message: 'Back to the default initial avatar.', icon: 'user' });
+          },
+        }, iconEl('x', 13), 'Remove')
+        : h('span', { class: 'muted' }, 'No picture set');
+      const profilePicControl = h('div', { class: 'profile-pic-row' },
+        picPreview,
+        h('div', { class: 'profile-pic-actions' }, changePicBtn, choosePicBtn, removePicBtn),
+        picInput);
+
+      return panel('Desktop', 'Your name, your picture, your editor, your welcome tour.',
+        group(
+          row('Profile picture', 'Shown on the lock screen, top bar, Start and user menus.', profilePicControl)
+        ),
         group(
           row('Display name', 'Shown in the top bar, lock screen and shell.', nameInput),
           row('MintPad word wrap', 'Wrap long lines instead of scrolling sideways.', wrapSwitch)
