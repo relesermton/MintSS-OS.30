@@ -811,6 +811,14 @@ export interface MintArchive {
   status(): { name: string; archives: number };
 }
 
+export interface MintEfi {
+  ensureEfiPartition(): number;
+  isMounted(): boolean;
+  mount(os?: MintOS): Promise<{ already: boolean; mounted?: boolean; entry?: unknown; boot?: unknown; resources?: { wallpaper?: string; accent?: string } | null; logs: string[] }>;
+  unmount(): boolean;
+  status(): { name: string; path: string; mounted: boolean; files: string[] };
+}
+
 export interface MintWorker {
   size: number;
   run<T = unknown>(task: string, payload?: unknown, options?: { timeout?: number }): Promise<T>;
@@ -888,6 +896,7 @@ export interface MintOS {
   fileApi: MintFileApi;
   media: MintMedia;
   archive: MintArchive;
+  efi: MintEfi;
   notifications: Array<{ id: string; title: string; message: string; icon: string; at: number; read: boolean }>;
   notify(options: ToastOptions): void;
   openApp(id: AppId | string, options?: AppOpenOptions): WindowHandle | null;

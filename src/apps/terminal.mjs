@@ -248,7 +248,7 @@ export default {
         print('  open, edit, theme, accent, wallpaper, date, whoami', 'term-dim');
         print('  uname, neofetch, history, clear, mint, reboot, shutdown, exit', 'term-dim');
         print('  core, init, storage, index, find, js, wasm, extras', 'term-dim');
-        print('  kernel, ver, about, lithium, font, vm, boot, gl, worker, appm, appz', 'term-dim');
+        print('  kernel, ver, about, lithium, font, vm, boot, gl, worker, appm, appz, mountvol, secret', 'term-dim');
         print('  tools-expansion enable · import tools from kernel.mint.org · tools type appm', 'term-dim');
         print('Tip: Tab completes commands and paths · ↑↓ browses history', 'term-dim');
       },
@@ -625,6 +625,46 @@ export default {
         for (const tool of TOOLS_CATALOG.filter((t) => imported.has(t.id))) {
           print(`  ✓ ${tool.name} (${tool.id} · ${tool.type})`);
         }
+      },
+      async mountvol(args = []) {
+        const flags = args.map((a) => String(a).toLowerCase());
+        if (!args.length) {
+          print('Volumes:', 'term-ok');
+          print('  /                  MintFS root (Home, System, Trash)');
+          print(`  EFI                ${os.efi.isMounted() ? 'mounted at /EFI' : 'hidden — mount with: mountVol -EFI -Ik'}`);
+          return;
+        }
+        const wantsEfi = flags.some((a) => a.includes('efi'));
+        const hasKey = flags.some((a) => a === '-ik' || a === '-i' || a === '-k');
+        const unmount = flags.some((a) => a === '-u' || a === 'unmount' || a === '-unmount');
+        if (!wantsEfi) { print('  usage: mountVol -EFI -Ik', 'term-dim'); return; }
+        if (unmount) {
+          print(os.efi.unmount() ? '  EFI unmounted.' : '  EFI is not mounted.', 'term-ok');
+          return;
+        }
+        if (!hasKey) {
+          print('  EFI partition found (hidden at /EFI). Re-run with -Ik: mountVol -EFI -Ik', 'term-warn');
+          return;
+        }
+        try {
+          const res = await os.efi.mount(os);
+          if (res.already) { print('  EFI already mounted at /EFI', 'term-dim'); return; }
+          for (const l of res.logs || []) print(`  ${l}`);
+          print('EFI mounted at /EFI — Bootmgfw.fw / Boot.fw / bootRes.fw executed.', 'term-ok');
+          print(`  Resources applied: wallpaper=${res.resources?.wallpaper || '-'} accent=${res.resources?.accent || '-'}. Now in MintPartition and Files (/EFI).`, 'term-dim');
+          os.notify({ title: 'EFI mounted', message: 'Secret EFI partition mounted at /EFI', icon: 'shield' });
+        } catch (e) {
+          print('  ' + e.message, 'term-err');
+        }
+      },
+      secret() {
+        print('Hidden things in MintSS:', 'term-ok');
+        print('  F1 ................ toggle MS-DOS mode (boot, lock, desktop)');
+        print('  mountVol -EFI -Ik . mount the secret EFI partition and run its .fw files');
+        print('  Konami code ....... Up Up Down Down Left Right Left Right B A opens MintSnake');
+        print('  minty ............. type the word minty on the desktop');
+        print('  battery x3 ........ triple-click the battery tray icon');
+        print('  Kernel 3x ......... click the Kernel version 3x in Settings > About');
       },
       async appz(args = []) {
         const path = args[0] === 'run' ? args.slice(1).join(' ') : args.join(' ');

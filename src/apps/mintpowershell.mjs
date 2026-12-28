@@ -5,7 +5,7 @@ const CMDLETS = [
   'Get-Help', 'Get-ChildItem', 'Get-Content', 'Set-Location', 'Get-Location',
   'New-Item', 'Remove-Item', 'Copy-Item', 'Move-Item', 'Rename-Item', 'Test-Path',
   'Get-Process', 'Stop-Process', 'Get-Service', 'Restart-Service', 'Get-Date',
-  'Write-Output', 'Clear-Host', 'Get-Command',
+  'Write-Output', 'Clear-Host', 'Get-Command', 'Mount-Volume',
 ];
 
 export default {
@@ -82,6 +82,7 @@ export default {
       print('  Write-Output [echo]            Print text');
       print('  Clear-Host [cls]               Clear the console');
       print('  Get-Command                    List cmdlets');
+      print('  Mount-Volume -EFI -Ik          Mount the secret EFI partition');
       print('  Exit                           Close MintPowerShell');
     };
 
@@ -266,6 +267,19 @@ export default {
           case 'quit':
             win.close();
             break;
+          case 'mount-volume': {
+            const flags = args.map((a) => String(a).toLowerCase());
+            const unmount = flags.some((a) => a === '-u' || a === 'unmount' || a === '-unmount');
+            const hasKey = flags.some((a) => a === '-ik' || a === '-i' || a === '-k');
+            if (unmount) { print(os.efi.unmount() ? 'EFI unmounted.' : 'EFI is not mounted.'); break; }
+            if (!flags.some((a) => a.includes('efi'))) { print('Usage: Mount-Volume -EFI -Ik'); break; }
+            if (!hasKey) { print('EFI partition found (hidden at /EFI). Re-run with -Ik: Mount-Volume -EFI -Ik'); break; }
+            const res = await os.efi.mount(os);
+            if (res.already) { print('EFI already mounted at /EFI'); break; }
+            for (const l of res.logs || []) print(l);
+            print('EFI mounted at /EFI');
+            break;
+          }
           default:
             errLine(`${tokens[0]} : The term '${tokens[0]}' is not recognized as a name of a cmdlet, function, script file, or executable program.`);
             errLine('Check the spelling of the name, or if a path was included, verify that the path is correct and try again.');

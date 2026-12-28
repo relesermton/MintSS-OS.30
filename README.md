@@ -156,6 +156,7 @@ Lab; Clock is another installable extra.
 - Archive Viewer: see inside ZIP/TAR/TAR.GZ/GZ archives and extract files (RAR5 listing; RAR extraction unsupported in browsers)
 - Press **F1** on the boot/lock screen for an **MS-DOS** mode (`dir`, `cd`, `type`, `tree`, `exit`…)
 - Notification bar: bell in the top bar with unread badge and a persisted notification center
+- Easter eggs: F1 toggles MS-DOS, Konami code, type `minty`, triple-click battery — plus a secret **EFI** partition (`mountVol -EFI -Ik` in MintShell/DOS runs Bootmgfw.fw, Boot.fw, bootRes.fw)
 - Trash Can (restore/permanent delete) and Welcome **Assistant** button — ask how to use MintSS; right-click menus have New Folder, Delete, Copy, Cut and Paste
 - Right-click the Start button: MintPartition, MintExtarasfeature, MintAppManager, MintPowerShell, MintDevice Manager
 - MintShell Tools-Expansion: `tools-expansion enable`, `import tools from kernel.mint.org`, variables (`Name = ExampleApp`, `$app`), `;` command chaining
@@ -209,6 +210,7 @@ MintSS-OS-3.0/
 └─ src/
    ├─ os/
    │  ├─ boot.mjs           # splash screen → lock screen
+   │  ├─ efi.mjs            # MintEfi: secret EFI partition (mountVol -EFI -Ik)
    │  ├─ kernel.mjs         # desktop shell, menus, app hosting, power
    │  ├─ wm.mjs             # window manager
    │  ├─ fs.mjs             # MintFS: persistent virtual file system

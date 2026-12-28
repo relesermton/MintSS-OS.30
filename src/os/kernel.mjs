@@ -39,6 +39,7 @@ import { MintAppz } from './appz.mjs';
 import { MintFileApi } from './fileapi.mjs';
 import { MintMedia, mediaKind } from './media.mjs';
 import { MintArchive, isArchiveFile } from './archive.mjs';
+import { MintEfi } from './efi.mjs';
 import { ensureSystemOsTree } from './osfiles.mjs';
 import { APPS, DOCK_APPS, getApp } from './apps.mjs';
 
@@ -129,6 +130,9 @@ export class MintOS {
     this.init.register({ id: 'mint-index', name: 'MintIndex', description: 'File and app search index' });
     this.mintjs = new MintJS();
     this.init.register({ id: 'mint-js', name: 'MintJS', description: 'Sandboxed JavaScript runtime' });
+    this.efi = new MintEfi(this.fs, this.mintjs, this.storage);
+    this.init.register({ id: 'mint-efi', name: 'MintEfi', description: 'Secret EFI partition · Bootmgfw.fw / Boot.fw / bootRes.fw' });
+    this.efi.ensureEfiPartition();
     this.mintwasm = new MintWASM();
     this.init.register({ id: 'mint-wasm', name: 'MintWASM', description: 'WebAssembly module loader' });
     this.vm = new MintVM();
@@ -184,7 +188,7 @@ export class MintOS {
     this.init.register({ id: 'mint-init1b', name: 'MintInit1B', description: 'Session service stage' });
 
     this.init1a = this.init.createUnit('1a', { name: 'MintInit1A', description: 'System services' })
-      .add('mint-tree', 'mint-init', 'mint-kernel', 'mint-storage', 'mint-fs', 'mint-index', 'mint-uefi', 'mint-gl', 'mint-ver', 'mint-os', 'mint-lithium', 'mint-bm', 'mint-bootx64', 'mint-worker', 'mint-register', 'mint-appm', 'mint-zip', 'appm-runner', 'mint-appz', 'mint-fileapi', 'mint-media', 'mint-archive');
+      .add('mint-tree', 'mint-init', 'mint-kernel', 'mint-storage', 'mint-fs', 'mint-index', 'mint-uefi', 'mint-gl', 'mint-ver', 'mint-os', 'mint-lithium', 'mint-bm', 'mint-bootx64', 'mint-worker', 'mint-register', 'mint-appm', 'mint-zip', 'appm-runner', 'mint-appz', 'mint-fileapi', 'mint-media', 'mint-archive', 'mint-efi');
     this.init1b = this.init.createUnit('1b', { name: 'MintInit1B', description: 'Session services' })
       .add('mint-js', 'mint-wasm', 'mint-vm', 'mint-plusone', 'mint-store', 'mint-font', 'mint-cursor', 'mint-m', 'mint-wm', 'mint-desktop');
 
@@ -219,6 +223,7 @@ export class MintOS {
     this.bindLock();
     this.bindDos();
     this.bindNotificationBar();
+    this.bindEasterEggs();
 
     document.getElementById('power-again').addEventListener('click', () => location.reload());
     document.getElementById('unlock-btn').addEventListener('click', () => this.unlock());
@@ -259,6 +264,7 @@ export class MintOS {
       .register('MintFileApi', '3.0.0')
       .register('MintMedia', '3.0.0')
       .register('MintArchive', '3.0.0')
+      .register('MintEfi', '3.0.0')
       .register('MintInit1A', '3.0.0')
       .register('MintInit1B', '3.0.0')
       .register('MintWorker', '3.0.0')
@@ -588,6 +594,30 @@ export class MintOS {
           if (mem) this.dosPrint(`JS heap          = ${formatBytes(mem.usedJSHeapSize)} used / ${formatBytes(mem.totalJSHeapSize)} total`);
           break;
         }
+        case 'mountvol': {
+          const flags = args.map((a) => String(a).toLowerCase());
+          const wantsEfi = flags.some((a) => a.includes('efi'));
+          const hasKey = flags.some((a) => a === '-ik' || a === '-i' || a === '-k');
+          const unmount = flags.some((a) => a === '-u' || a === 'unmount' || a === '-unmount');
+          if (!args.length) {
+            this.dosPrint('Volumes: C: = MintFS root. EFI is hidden — MOUNTVOL -EFI -Ik');
+            break;
+          }
+          if (!wantsEfi) { this.dosPrint('Usage: MOUNTVOL -EFI -Ik'); break; }
+          if (unmount) {
+            this.dosPrint(this.efi.unmount() ? 'EFI unmounted.' : 'EFI is not mounted.');
+            break;
+          }
+          if (!hasKey) {
+            this.dosPrint('EFI partition found (hidden at C:\\EFI). Re-run with -Ik: MOUNTVOL -EFI -Ik');
+            break;
+          }
+          const res = await this.efi.mount(this);
+          if (res.already) { this.dosPrint('EFI already mounted at C:\\EFI'); break; }
+          for (const l of res.logs || []) this.dosPrint(l);
+          this.dosPrint('EFI mounted at C:\\EFI');
+          break;
+        }
         default:
           this.dosPrint('Bad command or file name');
       }
@@ -711,6 +741,52 @@ export class MintOS {
       this.fs.copy(clip.path, dest);
     }
     return dest;
+  }
+
+  /* ── Easter eggs ─────────────────────────────────────── */
+  bindEasterEggs() {
+    const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+    let konamiIdx = 0;
+    let typed = '';
+    let lastTypeAt = 0;
+    document.addEventListener('keydown', (e) => {
+      if (this.dosMode) return;
+      const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      konamiIdx = key === KONAMI[konamiIdx] ? konamiIdx + 1 : (key === KONAMI[0] ? 1 : 0);
+      if (konamiIdx >= KONAMI.length) {
+        konamiIdx = 0;
+        this.notify({ title: 'Konami code accepted', message: '10/10 would cheat again. Opening MintSnake…', icon: 'gamepad' });
+        this.playChime();
+        setTimeout(() => this.openApp('snake'), 350);
+        return;
+      }
+      const tag = (e.target?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || e.target?.isContentEditable) return;
+      const now = Date.now();
+      if (now - lastTypeAt > 1200) typed = '';
+      lastTypeAt = now;
+      if (e.key.length === 1) {
+        typed = (typed + e.key.toLowerCase()).slice(-5);
+        if (typed === 'minty') {
+          typed = '';
+          this.notify({ title: 'Minty fresh!', message: 'You typed the secret word. Stay fresh.', icon: 'sparkles' });
+          this.playChime();
+        }
+      }
+    });
+    let batteryClicks = 0;
+    let batteryTimer = null;
+    const battery = document.getElementById('tray-battery');
+    battery?.addEventListener('click', () => {
+      batteryClicks++;
+      clearTimeout(batteryTimer);
+      batteryTimer = setTimeout(() => { batteryClicks = 0; }, 1200);
+      if (batteryClicks >= 3) {
+        batteryClicks = 0;
+        this.notify({ title: 'MintLithium overdrive', message: 'Triple-click detected. Opening Device Manager…', icon: 'battery' });
+        this.openApp('mintdevicemanager');
+      }
+    });
   }
 
   showLock() {
