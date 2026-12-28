@@ -819,6 +819,26 @@ export interface MintEfi {
   status(): { name: string; path: string; mounted: boolean; files: string[] };
 }
 
+export interface BaseCssCheck {
+  id: string;
+  label: string;
+  pass: boolean;
+  detail: string;
+}
+
+export interface BaseCssValidationResult {
+  ok: boolean;
+  name: string;
+  checkedAt: number;
+  durationMs: number;
+  checks: { total: number; passed: number; failed: number };
+  results: BaseCssCheck[];
+}
+
+export interface BaseCssValidation {
+  validate(): BaseCssValidationResult;
+}
+
 export interface MintWorker {
   size: number;
   run<T = unknown>(task: string, payload?: unknown, options?: { timeout?: number }): Promise<T>;
@@ -897,6 +917,7 @@ export interface MintOS {
   media: MintMedia;
   archive: MintArchive;
   efi: MintEfi;
+  baseCssValidation: BaseCssValidation;
   notifications: Array<{ id: string; title: string; message: string; icon: string; at: number; read: boolean }>;
   notify(options: ToastOptions): void;
   openApp(id: AppId | string, options?: AppOpenOptions): WindowHandle | null;

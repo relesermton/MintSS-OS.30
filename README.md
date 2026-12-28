@@ -156,6 +156,7 @@ Lab; Clock is another installable extra.
 - Archive Viewer: see inside ZIP/TAR/TAR.GZ/GZ archives and extract files (RAR5 listing; RAR extraction unsupported in browsers)
 - Press **F1** on the boot/lock screen for an **MS-DOS** mode (`dir`, `cd`, `type`, `tree`, `exit`…)
 - Notification bar: bell in the top bar with unread badge and a persisted notification center
+- `BASE_CSS_VALIDATION` service — runtime checks of base.css tokens, rules and font rendering (`csscheck` in MintShell, Settings → Developer)
 - Profile pictures: set one in Settings → Desktop (from your computer or MintFS photos), shown on the lock screen and menus
 - Easter eggs: F1 toggles MS-DOS, Konami code, type `minty`, triple-click battery — plus a secret **EFI** partition (`mountVol -EFI -Ik` in MintShell/DOS runs Bootmgfw.fw, Boot.fw, bootRes.fw)
 - Trash Can (restore/permanent delete) and Welcome **Assistant** button — ask how to use MintSS; right-click menus have New Folder, Delete, Copy, Cut and Paste
@@ -212,6 +213,7 @@ MintSS-OS-3.0/
    ├─ os/
    │  ├─ boot.mjs           # splash screen → lock screen
    │  ├─ efi.mjs            # MintEfi: secret EFI partition (mountVol -EFI -Ik)
+   │  ├─ BASE_CSS_VALIDATION.mjs # validates base.css (csscheck in MintShell)
    │  ├─ kernel.mjs         # desktop shell, menus, app hosting, power
    │  ├─ wm.mjs             # window manager
    │  ├─ fs.mjs             # MintFS: persistent virtual file system

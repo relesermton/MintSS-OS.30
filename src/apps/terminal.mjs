@@ -241,6 +241,15 @@ export default {
       return false;
     };
 
+    const runCssCheck = () => {
+      const res = os.baseCssValidation.validate();
+      print(`base.css validation · ${res.checks.passed}/${res.checks.total} checks passed`, res.ok ? 'term-ok' : 'term-err');
+      for (const c of res.results) {
+        print(`  ${c.pass ? '✓' : '✗'} ${c.label}${c.detail ? ` — ${c.detail}` : ''}`, c.pass ? 'term-dim' : 'term-err');
+      }
+      return res;
+    };
+
     const commands = {
       help() {
         print('MintShell · built-in commands', 'term-ok');
@@ -248,7 +257,7 @@ export default {
         print('  open, edit, theme, accent, wallpaper, date, whoami', 'term-dim');
         print('  uname, neofetch, history, clear, mint, reboot, shutdown, exit', 'term-dim');
         print('  core, init, storage, index, find, js, wasm, extras', 'term-dim');
-        print('  kernel, ver, about, lithium, font, vm, boot, gl, worker, appm, appz, mountvol, secret', 'term-dim');
+        print('  kernel, ver, about, lithium, font, vm, boot, gl, worker, appm, appz, mountvol, secret, csscheck', 'term-dim');
         print('  tools-expansion enable · import tools from kernel.mint.org · tools type appm', 'term-dim');
         print('Tip: Tab completes commands and paths · ↑↓ browses history', 'term-dim');
       },
@@ -666,6 +675,8 @@ export default {
         print('  battery x3 ........ triple-click the battery tray icon');
         print('  Kernel 3x ......... click the Kernel version 3x in Settings > About');
       },
+      csscheck() { runCssCheck(); },
+      'validate-css'() { runCssCheck(); },
       async appz(args = []) {
         const path = args[0] === 'run' ? args.slice(1).join(' ') : args.join(' ');
         if (!path) { print('  usage: appz run <path.appz>   (runs without installing)', 'term-dim'); return; }

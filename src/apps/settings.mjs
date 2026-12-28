@@ -556,7 +556,15 @@ export default {
         row('Service status', os.init.running().length + '/' + os.init.list().length + ' services running.', h('button', { class: 'btn', type: 'button', onclick: () => os.openApp('minttaskmanager') }, iconEl('activity', 13), 'Task Manager')),
         row('System log', 'View MintInit events.', h('button', { class: 'btn', type: 'button', onclick: () => os.openApp('mintlog') }, iconEl('file-text', 13), 'Open log')),
         row('Cache handler', 'Inspect caches/storage.', h('button', { class: 'btn', type: 'button', onclick: () => os.openApp('mintcachehandler') }, iconEl('database', 13), 'Open')),
-        row('Window manager', 'Open windows: ' + os.wm.list().length, h('button', { class: 'btn', type: 'button', onclick: () => os.openApp('mintinfo') }, iconEl('info', 13), 'System info'))
+        row('Window manager', 'Open windows: ' + os.wm.list().length, h('button', { class: 'btn', type: 'button', onclick: () => os.openApp('mintinfo') }, iconEl('info', 13), 'System info')),
+        row('base.css validation', (() => { const r = os.baseCssValidation.validate(); return `${r.checks.passed}/${r.checks.total} checks passed — tokens, rules and fonts.`; })(), h('button', {
+          class: 'btn', type: 'button',
+          onclick: () => {
+            const r = os.baseCssValidation.validate();
+            os.notify({ title: r.ok ? 'base.css valid' : 'base.css issues found', message: `${r.checks.passed}/${r.checks.total} checks passed`, icon: r.ok ? 'check' : 'alert' });
+            renderMain();
+          },
+        }, iconEl('check', 13), 'Run validation'))
       )
     );
     const aboutPanel = () => panel('About', 'A small operating system with a big heart.',
