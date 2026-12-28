@@ -527,7 +527,7 @@ export default {
         row('Password', settings.get('password')
           ? `Stored in Register: ${REG_PASSWORD_PATH}\\${REG_PASSWORD_VALUE} = ${os.registry?.getPasswordHex() || '(syncing…)'}`
           : 'No password set. Setting one writes Register Passord.Hexdecimal.', h('button', { class: 'btn', type: 'button', onclick: async () => {
-          const pw = await promptDialog({ title: 'Set password in Register', message: `Enter a new sign-in password (leave empty to remove). Stored hex-encoded at ${REG_PASSWORD_PATH}\\${REG_PASSWORD_VALUE}.`, value: settings.get('password') || '', placeholder: 'Password', confirmLabel: 'Save to Register' });
+          const pw = await promptDialog({ title: 'Set password in Register', message: `Enter a new sign-in password (leave empty to remove). Stored hex-encoded at ${REG_PASSWORD_PATH}\\${REG_PASSWORD_VALUE}.`, placeholder: 'Password', confirmLabel: 'Save to Register', type: 'password' });
           if (pw === null) return;
           const trimmed = String(pw).trim();
           settings.update('password', trimmed);

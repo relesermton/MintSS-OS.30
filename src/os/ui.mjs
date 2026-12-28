@@ -183,8 +183,8 @@ function dialogShell({ title, message, body, confirmLabel = 'OK', cancelLabel = 
   });
 }
 
-export function promptDialog({ title, message = '', value = '', placeholder = '', confirmLabel = 'OK', danger = false }) {
-  const input = h('input', { class: 'field', value, placeholder, spellcheck: 'false', autocomplete: 'off' });
+export function promptDialog({ title, message = '', value = '', placeholder = '', confirmLabel = 'OK', danger = false, type = 'text' }) {
+  const input = h('input', { class: 'field', type, value, placeholder, spellcheck: 'false', autocomplete: type === 'password' ? 'new-password' : 'off' });
   return dialogShell({ title, message, body: input, confirmLabel, danger }).then((v) => (v === null ? null : v));
 }
 

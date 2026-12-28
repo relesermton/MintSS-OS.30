@@ -158,6 +158,24 @@ export class BaseCssValidation {
     check('avatar-no-shrink', 'Avatars do not shrink in flex rows (flex: none)',
       topbarShrink === '0', topbarAvatar ? `flex-shrink: ${topbarShrink}` : '#topbar-avatar not found');
 
+    // Dialog text must wrap long unbreakable tokens (e.g. Registry paths)
+    try {
+      const probe = doc.createElement('div');
+      probe.className = 'dialog';
+      const p = doc.createElement('p');
+      p.textContent = 'Stored at HKEY_LOCAL_MINT\\software\\Database3\\Password\\Passord.Hexdecimal.';
+      probe.append(p);
+      doc.body.append(probe);
+      const sw = p.scrollWidth;
+      const cw = p.clientWidth;
+      const wraps = cw > 0 && sw <= cw + 1;
+      probe.remove();
+      check('dialog-text-wraps', 'Dialog text wraps long paths without overflowing', wraps,
+        `scrollWidth ${sw}px / clientWidth ${cw}px`);
+    } catch (e) {
+      check('dialog-text-wraps', 'Dialog text wraps long paths without overflowing', false, e.message);
+    }
+
     // .hidden utility actually hides (probe element, removed afterwards)
     try {
       const probe = doc.createElement('div');

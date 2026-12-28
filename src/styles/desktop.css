@@ -472,7 +472,7 @@
   animation: pop-in .22s var(--ease-out) both;
 }
 .dialog h3 { margin: 0 0 6px; font-size: 14.5px; font-weight: 620; letter-spacing: -.01em; }
-.dialog p { margin: 0 0 13px; font-size: 12px; line-height: 1.5; color: var(--text-dim); }
+.dialog p { margin: 0 0 13px; font-size: 12px; line-height: 1.5; color: var(--text-dim); overflow-wrap: anywhere; }
 .dialog .field { margin-bottom: 13px; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 7px; }
 
