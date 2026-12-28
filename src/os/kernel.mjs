@@ -55,6 +55,8 @@ export class MintOS {
     this.dosHistory = [];
     this.dosHistIndex = 0;
     this.dosBooted = false;
+    this.notifications = [];
+    this.notifOpen = false;
     this.currentMenu = null;
     this.currentTrigger = null;
     this.menuCleanup = null;
@@ -214,6 +216,7 @@ export class MintOS {
     this.bindGlobalKeys();
     this.bindLock();
     this.bindDos();
+    this.bindNotificationBar();
 
     document.getElementById('power-again').addEventListener('click', () => location.reload());
     document.getElementById('unlock-btn').addEventListener('click', () => this.unlock());
@@ -1160,7 +1163,145 @@ export class MintOS {
 
   notify({ title, message = '', icon = 'sparkles', timeout = 4200 } = {}) {
     if (this.settings && this.settings.get('notificationsEnabled') === false) return;
+    this.pushNotification({ title, message, icon });
     toast(this.toasts, { title, message, icon, timeout });
+  }
+
+  /* ── Notification bar / center ───────────────────────── */
+  bindNotificationBar() {
+    try {
+      const stored = this.storage.get('notifications');
+      if (Array.isArray(stored)) this.notifications = stored;
+    } catch (e) { /* fresh history */ }
+    const btn = document.getElementById('notif-btn');
+    const panel = document.getElementById('notification-panel');
+    if (btn) {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.toggleNotificationPanel();
+      });
+    }
+    document.getElementById('notif-clear')?.addEventListener('click', () => this.clearNotifications());
+    document.getElementById('notif-close')?.addEventListener('click', () => this.toggleNotificationPanel(false));
+    document.addEventListener('pointerdown', (e) => {
+      if (!this.notifOpen) return;
+      const target = e.target;
+      if (panel && target instanceof Node && panel.contains(target)) return;
+      if (btn && target instanceof Node && btn.contains(target)) return;
+      this.toggleNotificationPanel(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && this.notifOpen) this.toggleNotificationPanel(false);
+    });
+    this.updateNotifBadge();
+    if (panel) this.renderNotifications();
+  }
+
+  persistNotifications() {
+    try { this.storage.set('notifications', this.notifications); } catch (e) { /* ignore */ }
+  }
+
+  pushNotification({ title, message = '', icon = 'sparkles' } = {}) {
+    const rec = {
+      id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+      title: String(title || 'Notification'),
+      message: String(message || ''),
+      icon: String(icon || 'sparkles'),
+      at: Date.now(),
+      read: !!this.notifOpen,
+    };
+    this.notifications.unshift(rec);
+    if (this.notifications.length > 50) this.notifications.length = 50;
+    this.persistNotifications();
+    this.updateNotifBadge();
+    if (this.notifOpen) this.renderNotifications();
+    return rec;
+  }
+
+  updateNotifBadge() {
+    const badge = document.getElementById('notif-badge');
+    const btn = document.getElementById('notif-btn');
+    const unread = this.notifications.filter((n) => !n.read).length;
+    if (badge) {
+      badge.textContent = String(unread);
+      badge.classList.toggle('hidden', unread === 0);
+    }
+    if (btn) {
+      btn.title = unread ? `${unread} unread notification${unread === 1 ? '' : 's'}` : 'Notifications';
+      btn.setAttribute('aria-label', btn.title);
+    }
+  }
+
+  notifTimeAgo(at) {
+    const diff = Math.max(0, Date.now() - (at || 0));
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return 'now';
+    if (mins < 60) return `${mins}m ago`;
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return `${hours}h ago`;
+    const days = Math.floor(hours / 24);
+    if (days < 7) return `${days}d ago`;
+    return new Date(at).toLocaleDateString();
+  }
+
+  renderNotifications() {
+    const list = document.getElementById('notif-list');
+    if (!list) return;
+    list.replaceChildren();
+    if (!this.notifications.length) {
+      list.append(h('div', { class: 'notif-empty' },
+        iconEl('bell', 30),
+        h('strong', {}, 'No notifications'),
+        h('span', {}, 'App and system alerts will appear here.')));
+      return;
+    }
+    for (const n of this.notifications) {
+      const item = h('div', { class: `notif-item${n.read ? '' : ' unread'}` },
+        h('span', { class: 'notif-icon' }, iconEl(n.icon || 'sparkles', 16)),
+        h('div', { class: 'notif-copy' },
+          h('div', { class: 'notif-title' }, n.title),
+          n.message ? h('div', { class: 'notif-message' }, n.message) : null,
+          h('div', { class: 'notif-time' }, this.notifTimeAgo(n.at))),
+        h('button', {
+          class: 'icon-btn notif-dismiss', type: 'button',
+          'aria-label': `Dismiss ${n.title}`, title: 'Dismiss',
+          onclick: () => this.dismissNotification(n.id),
+        }, iconEl('x', 13)));
+      list.append(item);
+    }
+  }
+
+  dismissNotification(id) {
+    this.notifications = this.notifications.filter((n) => n.id !== id);
+    this.persistNotifications();
+    this.updateNotifBadge();
+    this.renderNotifications();
+  }
+
+  clearNotifications() {
+    this.notifications = [];
+    this.persistNotifications();
+    this.updateNotifBadge();
+    this.renderNotifications();
+  }
+
+  toggleNotificationPanel(force) {
+    const panel = document.getElementById('notification-panel');
+    const btn = document.getElementById('notif-btn');
+    const open = typeof force === 'boolean' ? force : !this.notifOpen;
+    this.notifOpen = open;
+    if (panel) {
+      panel.classList.toggle('hidden', !open);
+      panel.classList.toggle('open', open);
+    }
+    if (btn) btn.setAttribute('aria-expanded', String(open));
+    if (open) {
+      this.hideMenu();
+      for (const n of this.notifications) n.read = true;
+      this.persistNotifications();
+      this.updateNotifBadge();
+      this.renderNotifications();
+    }
   }
 
   /* ── Power ───────────────────────────────────────── */

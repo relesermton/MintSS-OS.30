@@ -888,6 +888,7 @@ export interface MintOS {
   fileApi: MintFileApi;
   media: MintMedia;
   archive: MintArchive;
+  notifications: Array<{ id: string; title: string; message: string; icon: string; at: number; read: boolean }>;
   notify(options: ToastOptions): void;
   openApp(id: AppId | string, options?: AppOpenOptions): WindowHandle | null;
   openFile(path: string): WindowHandle | null;

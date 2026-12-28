@@ -108,6 +108,7 @@ const ICONS = {
   type: '<path d="M4 6V4h16v2M12 4v16M8 20h8"/>',
   cursor: '<path d="m4 3 7.5 18 2.6-7.4L21.5 11Z"/>',
   activity: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
   store: '<path d="M4 8h16l-1 12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2M9 13h6"/>',
   cube: '<path d="m12 2 9 5v10l-9 5-9-5V7Z"/><path d="m3 7 9 5 9-5M12 22V12"/>',
   copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
