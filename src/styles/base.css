@@ -94,6 +94,7 @@ body {
   color: var(--text);
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
+  font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
 
@@ -409,6 +410,7 @@ kbd {
 .boot-title, .brand-name, .lock-clock, .welcome-hero h1,
 .about-name, .plus-hero h2, .clock-digital, .calc-result {
   font-family: var(--font-display, var(--font-ui));
+  font-synthesis: none;
 }
 [data-display-font="aestetic-2001"] .brand-name,
 [data-display-font="aestetic-2001"] .boot-title { letter-spacing: -.015em; }
