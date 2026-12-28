@@ -35,7 +35,6 @@ import appzrunner from '../apps/appzrunner.mjs';
 import mintmedia from '../apps/mintmedia.mjs';
 import mintarchive from '../apps/mintarchive.mjs';
 import { BUNDLE_APPS } from '../apps/bundle-apps.mjs';
-import { PLACEHOLDER_APPS } from '../apps/placeholders.mjs';
 
 export const APPS = [
   welcome,
@@ -73,7 +72,6 @@ export const APPS = [
   mintmedia,
   mintarchive,
   ...BUNDLE_APPS,
-  ...PLACEHOLDER_APPS,
 ];
 
 export const APP_MAP = Object.fromEntries(APPS.map((app) => [app.id, app]));

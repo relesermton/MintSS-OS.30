@@ -4,7 +4,7 @@
    ═══════════════════════════════════════════════════════════════ */
 
 import {
-  h, iconEl, toast, contextMenu, promptDialog, timeString, dateString,
+  h, iconEl, toast, contextMenu, promptDialog, timeString, dateString, formatBytes,
 } from './ui.mjs';
 import { SettingsStore } from './settings.mjs';
 import { VirtualFS } from './fs.mjs';
@@ -50,6 +50,11 @@ export class MintOS {
     this.instances = new Map();
     this.locked = true;
     this.muted = false;
+    this.dosMode = false;
+    this.dosCwd = '/';
+    this.dosHistory = [];
+    this.dosHistIndex = 0;
+    this.dosBooted = false;
     this.currentMenu = null;
     this.currentTrigger = null;
     this.menuCleanup = null;
@@ -139,6 +144,11 @@ export class MintOS {
     this.lockScreen = document.getElementById('lock-screen');
     this.desktop = document.getElementById('desktop');
     this.powerScreen = document.getElementById('power-screen');
+    this.dosScreen = document.getElementById('dos-screen');
+    this.dosOutput = document.getElementById('dos-output');
+    this.dosForm = document.getElementById('dos-form');
+    this.dosInput = document.getElementById('dos-input');
+    this.dosPromptEl = document.getElementById('dos-prompt');
     this.toasts = document.getElementById('toasts');
     this.menus = document.getElementById('menus');
     this.startBtn = document.getElementById('start-btn');
@@ -203,6 +213,7 @@ export class MintOS {
     this.bindDockTips();
     this.bindGlobalKeys();
     this.bindLock();
+    this.bindDos();
 
     document.getElementById('power-again').addEventListener('click', () => location.reload());
     document.getElementById('unlock-btn').addEventListener('click', () => this.unlock());
@@ -310,6 +321,274 @@ export class MintOS {
       if (err) err.textContent = '';
       this.unlock();
     });
+  }
+
+  /* ── MS-DOS mode (F1 at boot / lock screen) ───────────── */
+  enterDos() {
+    if (this.dosMode) return;
+    this.dosMode = true;
+    this.hideMenu();
+    if (this.bootScreen) this.bootScreen.classList.add('hidden');
+    if (this.lockScreen) this.lockScreen.classList.add('hidden');
+    if (this.desktop) this.desktop.classList.add('hidden');
+    if (this.dosScreen) this.dosScreen.classList.remove('hidden');
+    if (!this.dosBooted && this.dosOutput) {
+      this.dosBooted = true;
+      this.dosPrint('Microsoft(R) MS-DOS(R) Version 6.22');
+      this.dosPrint('   (MintSS DOS compatibility shell)');
+      this.dosPrint('');
+      this.dosPrint('Type HELP for commands. Type EXIT to return to MintSS.');
+      this.dosPrint('');
+    }
+    this.dosUpdatePrompt();
+    setTimeout(() => this.dosInput?.focus({ preventScroll: true }), 60);
+  }
+
+  exitDos() {
+    if (!this.dosMode) return;
+    this.dosMode = false;
+    if (this.dosScreen) this.dosScreen.classList.add('hidden');
+    this.showLock();
+  }
+
+  dosPromptText() {
+    const p = this.dosCwd === '/' ? '\\' : `${this.dosCwd.replace(/\//g, '\\')}\\`;
+    return `C:${p}>`;
+  }
+
+  dosUpdatePrompt() {
+    if (this.dosPromptEl) this.dosPromptEl.textContent = this.dosPromptText();
+  }
+
+  dosPrint(text = '') {
+    if (!this.dosOutput) return;
+    const div = document.createElement('div');
+    div.textContent = String(text);
+    this.dosOutput.append(div);
+    this.dosOutput.scrollTop = this.dosOutput.scrollHeight;
+  }
+
+  bindDos() {
+    if (!this.dosForm || !this.dosInput) return;
+    this.dosForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const line = this.dosInput.value;
+      this.dosInput.value = '';
+      if (!line.trim()) { this.dosPrint(this.dosPromptText()); return; }
+      this.dosPrint(`${this.dosPromptText()}${line}`);
+      if (this.dosHistory[this.dosHistory.length - 1] !== line) this.dosHistory.push(line);
+      this.dosHistIndex = this.dosHistory.length;
+      this.runDosCommand(line)
+        .catch((err) => this.dosPrint(err.message))
+        .finally(() => {
+          this.dosUpdatePrompt();
+          this.dosInput?.focus({ preventScroll: true });
+        });
+    });
+    this.dosInput.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (this.dosHistory.length) {
+          this.dosHistIndex = Math.max(0, this.dosHistIndex - 1);
+          this.dosInput.value = this.dosHistory[this.dosHistIndex] || '';
+        }
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        this.dosHistIndex = Math.min(this.dosHistory.length, this.dosHistIndex + 1);
+        this.dosInput.value = this.dosHistory[this.dosHistIndex] || '';
+      }
+    });
+    this.dosScreen?.addEventListener('click', () => this.dosInput?.focus({ preventScroll: true }));
+  }
+
+  async runDosCommand(line) {
+    const parts = String(line).trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return;
+    const cmd = parts[0].toLowerCase();
+    const args = parts.slice(1);
+    const resolveCi = (clean) => {
+      let cur = '/';
+      const parts = [];
+      for (const seg of clean.split('/').filter(Boolean)) {
+        let match = null;
+        try {
+          match = this.fs.list(cur).find((c) => c.name.toLowerCase() === seg.toLowerCase());
+        } catch (e) { return clean; }
+        if (!match) return clean;
+        parts.push(match.name);
+        cur = `/${parts.join('/')}`;
+      }
+      return cur;
+    };
+    const toFsPath = (p) => {
+      let s = String(p || '').replace(/\\/g, '/');
+      if (/^c:/i.test(s)) s = s.slice(2) || '/';
+      const clean = s.startsWith('/') ? this.fs.normalize(s) : this.fs.normalize(s, this.dosCwd);
+      return resolveCi(clean);
+    };
+    const dosDirText = (fsPath) => `C:${fsPath === '/' ? '\\' : `${fsPath.replace(/\//g, '\\')}\\`}`;
+    try {
+      switch (cmd) {
+        case 'help':
+          this.dosPrint('MS-DOS commands: HELP CLS DIR CD MD RD DEL REN COPY TYPE');
+          this.dosPrint('                 VER DATE TIME TREE MEM ECHO EXIT');
+          this.dosPrint('                 EXIT returns to MintSS.');
+          break;
+        case 'cls':
+          if (this.dosOutput) this.dosOutput.replaceChildren();
+          break;
+        case 'echo':
+          this.dosPrint(args.join(' '));
+          break;
+        case 'ver':
+          this.dosPrint('');
+          this.dosPrint('Microsoft(R) MS-DOS(R) Version 6.22');
+          this.dosPrint('   (MintSS DOS compatibility shell)');
+          break;
+        case 'date': {
+          const d = new Date();
+          const p2 = (n) => String(n).padStart(2, '0');
+          this.dosPrint(`Current date: ${p2(d.getMonth() + 1)}-${p2(d.getDate())}-${d.getFullYear()}`);
+          break;
+        }
+        case 'time': {
+          const d = new Date();
+          const p2 = (n) => String(n).padStart(2, '0');
+          this.dosPrint(`Current time: ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}.${Math.floor(d.getMilliseconds() / 10)}`);
+          break;
+        }
+        case 'exit':
+        case 'quit':
+          this.exitDos();
+          break;
+        case 'cd': {
+          if (!args[0]) { this.dosPrint(this.dosPromptText().slice(0, -1)); break; }
+          if (args[0] === '\\') { this.dosCwd = '/'; break; }
+          const clean = toFsPath(args[0]);
+          if (!this.fs.exists(clean) || !this.fs.isDir(clean)) { this.dosPrint('Invalid directory'); break; }
+          this.dosCwd = clean;
+          break;
+        }
+        case 'dir': {
+          const target = args[0] ? toFsPath(args[0]) : this.dosCwd;
+          if (!this.fs.exists(target)) { this.dosPrint('File not found'); break; }
+          if (this.fs.isFile(target)) {
+            const node = this.fs.stat(target);
+            this.dosPrint(`${node.name.toUpperCase().padEnd(12)} ${String(new TextEncoder().encode(node.content || '').length).padStart(12)}`);
+            break;
+          }
+          const items = this.fs.list(target);
+          this.dosPrint(' Volume in drive C is MINTSS');
+          this.dosPrint(` Directory of ${dosDirText(target)}`);
+          this.dosPrint('');
+          let files = 0;
+          let dirs = 0;
+          let bytes = 0;
+          for (const item of items) {
+            if (item.type === 'dir') {
+              dirs++;
+              this.dosPrint(`${item.name.toUpperCase().padEnd(12)} <DIR>`);
+            } else {
+              files++;
+              const size = new TextEncoder().encode(item.content || '').length;
+              bytes += size;
+              this.dosPrint(`${item.name.toUpperCase().padEnd(12)} ${String(size).padStart(12)}`);
+            }
+          }
+          this.dosPrint('');
+          this.dosPrint(` ${files} file(s) ${bytes.toLocaleString()} bytes`);
+          const free = Math.max(0, 5 * 1024 * 1024 - this.fs.storageBytes());
+          this.dosPrint(` ${dirs} dir(s) ${free.toLocaleString()} bytes free`);
+          break;
+        }
+        case 'tree': {
+          const target = args[0] ? toFsPath(args[0]) : this.dosCwd;
+          if (!this.fs.exists(target)) { this.dosPrint('Invalid directory'); break; }
+          this.dosPrint(`Directory tree of ${dosDirText(target)}`);
+          let shown = 0;
+          const walk = (dir, indent) => {
+            for (const item of this.fs.list(dir)) {
+              if (shown++ > 400) return;
+              this.dosPrint(`${indent}${item.name.toUpperCase()}${item.type === 'dir' ? '\\' : ''}`);
+              if (item.type === 'dir') walk(`${dir === '/' ? '' : dir}/${item.name}`, `${indent}  `);
+            }
+          };
+          walk(target, '');
+          break;
+        }
+        case 'type':
+        case 'cat': {
+          if (!args[0]) { this.dosPrint('Missing file name'); break; }
+          const clean = toFsPath(args[0]);
+          if (!this.fs.exists(clean)) { this.dosPrint('File not found'); break; }
+          if (this.fs.isDir(clean)) { this.dosPrint('Access denied'); break; }
+          const content = this.fs.read(clean);
+          if (content.startsWith('mintfs-base64:') || content.startsWith('PK')) this.dosPrint('(binary file)');
+          else this.dosPrint(content.replace(/\n$/, ''));
+          break;
+        }
+        case 'md':
+        case 'mkdir': {
+          if (!args[0]) { this.dosPrint('Missing directory name'); break; }
+          this.fs.mkdir(toFsPath(args[0]));
+          break;
+        }
+        case 'del':
+        case 'erase': {
+          if (!args[0]) { this.dosPrint('Missing file name'); break; }
+          const clean = toFsPath(args[0]);
+          if (!this.fs.exists(clean)) { this.dosPrint('File not found'); break; }
+          if (this.fs.isDir(clean)) { this.dosPrint('Access denied'); break; }
+          this.fs.remove(clean);
+          break;
+        }
+        case 'rd':
+        case 'rmdir': {
+          if (!args[0]) { this.dosPrint('Missing directory name'); break; }
+          const clean = toFsPath(args[0]);
+          if (!this.fs.isDir(clean)) { this.dosPrint('Invalid directory'); break; }
+          if (this.fs.list(clean).length) { this.dosPrint('Directory not empty'); break; }
+          this.fs.remove(clean);
+          break;
+        }
+        case 'ren':
+        case 'rename': {
+          if (!args[0] || !args[1]) { this.dosPrint('Missing old or new name'); break; }
+          const oldClean = toFsPath(args[0]);
+          if (!this.fs.exists(oldClean)) { this.dosPrint('File not found'); break; }
+          const newName = String(args[1]).replace(/\\/g, '/').split('/').pop();
+          this.fs.rename(oldClean, newName);
+          break;
+        }
+        case 'copy': {
+          if (!args[0] || !args[1]) { this.dosPrint('Missing source or destination'); break; }
+          const srcPath = toFsPath(args[0]);
+          if (!this.fs.exists(srcPath) || this.fs.isDir(srcPath)) { this.dosPrint('File not found'); break; }
+          let dst = toFsPath(args[1]);
+          if (this.fs.exists(dst) && this.fs.isDir(dst)) {
+            dst = this.fs.normalize(`${dst}/${srcPath.split('/').pop()}`);
+          }
+          this.fs.write(dst, this.fs.read(srcPath));
+          this.dosPrint('        1 file(s) copied.');
+          break;
+        }
+        case 'mem': {
+          this.dosPrint('');
+          this.dosPrint('Memory Type        =  Total    Used    Free');
+          this.dosPrint('------------------------  -------  -------  -------');
+          this.dosPrint('Conventional     =  640K    640K      0K');
+          const usage = this.fs.usage();
+          this.dosPrint(`MintFS files     = ${usage.files} (${formatBytes(usage.bytes)})`);
+          const mem = (typeof performance !== 'undefined' && performance.memory) ? performance.memory : null;
+          if (mem) this.dosPrint(`JS heap          = ${formatBytes(mem.usedJSHeapSize)} used / ${formatBytes(mem.totalJSHeapSize)} total`);
+          break;
+        }
+        default:
+          this.dosPrint('Bad command or file name');
+      }
+    } catch (e) {
+      this.dosPrint(e.message || String(e));
+    }
   }
 
   showLock() {

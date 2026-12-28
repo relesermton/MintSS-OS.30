@@ -45,6 +45,7 @@
         <p id="boot-status" class="boot-status">Starting MintSS…</p>
       </div>
       <div id="boot-log" class="boot-log" aria-hidden="true"></div>
+      <div class="boot-dos-hint">Press <kbd>F1</kbd> for MS-DOS mode</div>
       <div class="boot-footer">MintSS Systems · Version 3.0.0 “Minty”</div>
     </section>
 
@@ -65,6 +66,14 @@
         <button id="lock-forgot" class="lock-forgot hidden" type="button">Forgot password?</button>
       </div>
       <div id="lock-hint" class="lock-hint">No password needed. Welcome back.</div>
+    </section>
+
+    <!-- ───────────────────────── MS-DOS mode (F1) ───────────────────────── -->
+    <section id="dos-screen" class="dos-screen hidden" aria-label="MS-DOS mode">
+      <div id="dos-output" class="dos-output" aria-live="polite"></div>
+      <form id="dos-form" class="dos-promptline" autocomplete="off">
+        <span id="dos-prompt" class="dos-prompt">C:\&gt;</span><input id="dos-input" class="dos-input" type="text" spellcheck="false" aria-label="DOS command" />
+      </form>
     </section>
 
     <!-- ───────────────────────── Desktop ───────────────────────── -->

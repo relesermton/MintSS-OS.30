@@ -2,7 +2,7 @@
    Network-first, cache fallback. Keeps MintSS usable offline
    after the first visit without ever serving stale files online. */
 
-const CACHE = 'mintss-os-3.0.44';
+const CACHE = 'mintss-os-3.0.46';
 const SHELL = [
   './',
   './index.html',
@@ -85,7 +85,6 @@ const SHELL = [
   './src/apps/appzrunner.mjs',
   './src/apps/mintmedia.mjs',
   './src/apps/mintarchive.mjs',
-  './src/apps/placeholders.mjs',
 ];
 
 self.addEventListener('install', (event) => {

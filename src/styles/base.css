@@ -448,3 +448,15 @@ kbd {
 :root[data-dock-size="large"] .dock-app svg { width: 28px; height: 28px; }
 :root[data-compact="true"] .topbar { --topbar-h: 34px; }
 :root[data-compact="true"] .win-title { font-size: 11px; }
+
+/* ── MS-DOS mode (F1) ─────────────────────────────────────── */
+.boot-dos-hint { margin-top: 10px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: rgba(167, 243, 208, .6); animation: dos-blink 1.6s steps(2) infinite; }
+.boot-dos-hint kbd { border: 1px solid rgba(255, 255, 255, .35); border-radius: 4px; padding: 1px 6px; font-family: inherit; }
+@keyframes dos-blink { 50% { opacity: .3; } }
+.dos-screen { position: fixed; inset: 0; z-index: 200; background: #000; color: #c8c8c8; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; line-height: 1.35; display: flex; flex-direction: column; padding: 14px 16px; }
+.dos-screen.hidden { display: none; }
+.dos-output { flex: 1; min-height: 0; overflow-y: auto; white-space: pre-wrap; word-break: break-all; }
+.dos-output > div { white-space: pre-wrap; }
+.dos-promptline { display: flex; align-items: center; margin-top: 4px; }
+.dos-prompt { color: #c8c8c8; white-space: pre; }
+.dos-input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: #c8c8c8; font: inherit; caret-color: #c8c8c8; }

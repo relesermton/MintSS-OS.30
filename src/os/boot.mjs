@@ -72,6 +72,20 @@ function finish(skipped = false) {
   }, skipped ? 0 : 300);
 }
 
+/* F1 at boot (or on the lock screen) switches to MS-DOS mode. */
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'F1' || !os) return;
+  const bootVisible = boot && !boot.classList.contains('hidden');
+  const lockVisible = os.lockScreen && !os.lockScreen.classList.contains('hidden');
+  if (!bootVisible && !lockVisible) return;
+  e.preventDefault();
+  if (timer) clearInterval(timer);
+  finished = true;
+  boot.classList.add('hidden');
+  boot.classList.remove('leaving');
+  os.enterDos();
+});
+
 if (os) {
   timer = setInterval(() => {
     if (step >= STEPS.length) { finish(); return; }
