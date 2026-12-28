@@ -147,6 +147,17 @@ export class BaseCssValidation {
       check('lock-clock-tracking', 'Lock clock tracking is sane', false, '#lock-clock not found');
     }
 
+    // Avatars: pictures must clip to the circle and never shrink in flex rows
+    const lockAvatar = doc.getElementById('lock-avatar');
+    const lockAvatarOverflow = lockAvatar ? getComputedStyle(lockAvatar).overflow : '';
+    check('lock-avatar-clips', 'Lock avatar clips its picture (overflow hidden)',
+      lockAvatarOverflow === 'hidden', lockAvatar ? `overflow: ${lockAvatarOverflow}` : '#lock-avatar not found');
+
+    const topbarAvatar = doc.getElementById('topbar-avatar');
+    const topbarShrink = topbarAvatar ? getComputedStyle(topbarAvatar).flexShrink : '';
+    check('avatar-no-shrink', 'Avatars do not shrink in flex rows (flex: none)',
+      topbarShrink === '0', topbarAvatar ? `flex-shrink: ${topbarShrink}` : '#topbar-avatar not found');
+
     // .hidden utility actually hides (probe element, removed afterwards)
     try {
       const probe = doc.createElement('div');
