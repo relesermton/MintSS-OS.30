@@ -807,6 +807,10 @@ export class MintOS {
     this.hideMenu();
     this.desktop.classList.add('hidden');
     this.lockScreen.classList.remove('hidden');
+    if (this.bootScreen) {
+      this.bootScreen.classList.add('hidden');
+      this.bootScreen.classList.remove('leaving');
+    }
     this.updateUser();
     this.tick();
     const apply = () => {

@@ -412,15 +412,17 @@ kbd {
   font-family: var(--font-display, var(--font-ui));
 }
 [data-display-font="aestetic-2001"] .brand-name,
-[data-display-font="aestetic-2001"] .boot-title { letter-spacing: -.035em; }
+[data-display-font="aestetic-2001"] .boot-title { letter-spacing: -.015em; }
 [data-display-font="aestetic-circle"] .brand-name,
-[data-display-font="aestetic-circle"] .boot-title { letter-spacing: -.02em; }
+[data-display-font="aestetic-circle"] .boot-title { letter-spacing: -.01em; }
 [data-display-font="aestetic-bubble"] .brand-name,
 [data-display-font="aestetic-bubble"] .welcome-hero h1,
 [data-display-font="aestetic-bubble"] .about-name,
 [data-display-font="aestetic-bubble"] .plus-hero h2 {
-  text-shadow: 0 1px 0 #d9fbe9, 0 3px 0 #6ee7b7, 0 5px 0 #059669, 0 9px 18px rgba(0, 0, 0, .38);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .28);
 }
+[data-display-font="aestetic-bubble"] .lock-clock { font-weight: 700; letter-spacing: 0; }
+[data-display-font="aestetic-circle"] .lock-clock { font-weight: 600; letter-spacing: 0; }
 
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes pop-in { from { opacity: 0; transform: scale(.96) translateY(8px); } }

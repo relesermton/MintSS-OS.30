@@ -18,7 +18,7 @@ export const MINT_FONTS = [
     id: 'aestetic-circle',
     name: 'Aestetic Circle',
     tagline: 'Soft, round and friendly.',
-    stack: '"Arial Rounded MT Bold", "Hiragino Maru Gothic ProN", "Varela Round", Nunito, Quicksand, "Comic Sans MS", sans-serif',
+    stack: '"Arial Rounded MT Bold", "Hiragino Maru Gothic ProN", "Varela Round", Nunito, Quicksand, system-ui, sans-serif',
     weight: '650',
     tracking: '0',
     shadow: 'none',
@@ -27,10 +27,10 @@ export const MINT_FONTS = [
     id: 'aestetic-bubble',
     name: 'AESTETIC bubble 3.D',
     tagline: 'Big, bubbly, pop-out letters.',
-    stack: '"Cooper Black", "Chalkboard SE", "Comic Sans MS", "Marker Felt", fantasy',
+    stack: '"Cooper Black", "Arial Black", "Arial Rounded MT Bold", system-ui, sans-serif',
     weight: '800',
     tracking: '0.01em',
-    shadow: '0 1px 0 #d9fbe9, 0 3px 0 #6ee7b7, 0 5px 0 #059669, 0 9px 18px rgba(0, 0, 0, .38)',
+    shadow: '0 2px 12px rgba(0, 0, 0, .28)',
   },
 ];
 
