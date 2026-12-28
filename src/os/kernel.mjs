@@ -55,6 +55,7 @@ export class MintOS {
     this.dosHistory = [];
     this.dosHistIndex = 0;
     this.dosBooted = false;
+    this.fileClipboard = null;
     this.notifications = [];
     this.notifOpen = false;
     this.currentMenu = null;
@@ -122,6 +123,7 @@ export class MintOS {
     this.archive = new MintArchive(this.fs, this.mintZip, this.fileApi);
     this.init.register({ id: 'mint-archive', name: 'MintArchive', description: 'Archive viewer for ZIP, TAR, TAR.GZ, RAR and GZ' });
     this.archive.ensureSamples().catch((e) => console.warn('[MintSS] Archive samples skipped:', e));
+    if (!this.fs.exists('/Trash')) this.fs.mkdir('/Trash');
     ensureSystemOsTree(this.fs);
     this.index = new MintIndex(this.fs, APPS);
     this.init.register({ id: 'mint-index', name: 'MintIndex', description: 'File and app search index' });
@@ -542,7 +544,7 @@ export class MintOS {
           const clean = toFsPath(args[0]);
           if (!this.fs.exists(clean)) { this.dosPrint('File not found'); break; }
           if (this.fs.isDir(clean)) { this.dosPrint('Access denied'); break; }
-          this.fs.remove(clean);
+          this.moveToTrash(clean);
           break;
         }
         case 'rd':
@@ -551,7 +553,7 @@ export class MintOS {
           const clean = toFsPath(args[0]);
           if (!this.fs.isDir(clean)) { this.dosPrint('Invalid directory'); break; }
           if (this.fs.list(clean).length) { this.dosPrint('Directory not empty'); break; }
-          this.fs.remove(clean);
+          this.moveToTrash(clean);
           break;
         }
         case 'ren':
@@ -592,6 +594,123 @@ export class MintOS {
     } catch (e) {
       this.dosPrint(e.message || String(e));
     }
+  }
+
+  /* ── Trash Can + file clipboard ─────────────────────── */
+  trashList() {
+    try {
+      const raw = this.storage.get('trash.items.v1');
+      return Array.isArray(raw) ? raw.filter((r) => r && r.trashName) : [];
+    } catch (e) { return []; }
+  }
+
+  saveTrashList(list) {
+    try { this.storage.set('trash.items.v1', list); } catch (e) { /* ignore */ }
+  }
+
+  ensureTrashDir() {
+    if (!this.fs.exists('/Trash')) this.fs.mkdir('/Trash');
+  }
+
+  moveToTrash(path) {
+    const clean = this.fs.normalize(path);
+    if (clean === '/Trash' || clean.startsWith('/Trash/')) return false;
+    if (!this.fs.exists(clean)) return false;
+    this.ensureTrashDir();
+    const node = this.fs.stat(clean);
+    const baseName = clean.split('/').pop();
+    let trashName = baseName;
+    let n = 1;
+    while (this.fs.exists(`/Trash/${trashName}`)) {
+      n++;
+      trashName = `${baseName} (${n})`;
+    }
+    this.fs.move(clean, `/Trash/${trashName}`);
+    const list = this.trashList();
+    list.unshift({ trashName, name: baseName, origPath: clean, deletedAt: Date.now(), type: node.type });
+    this.saveTrashList(list);
+    return true;
+  }
+
+  restoreTrashItem(trashName) {
+    const list = this.trashList();
+    const rec = list.find((r) => r.trashName === trashName);
+    if (!rec) return null;
+    const src = `/Trash/${rec.trashName}`;
+    if (!this.fs.exists(src)) {
+      this.saveTrashList(list.filter((r) => r !== rec));
+      return null;
+    }
+    const parent = rec.origPath.slice(0, rec.origPath.lastIndexOf('/')) || '/';
+    if (!this.fs.exists(parent)) this.fs.mkdir(parent);
+    let dest = rec.origPath;
+    if (this.fs.exists(dest)) {
+      const dot = rec.name.lastIndexOf('.');
+      const stem = dot > 0 ? rec.name.slice(0, dot) : rec.name;
+      const ext = dot > 0 ? rec.name.slice(dot) : '';
+      let n = 1;
+      dest = `${parent}/${stem} (${n})${ext}`;
+      while (this.fs.exists(dest)) {
+        n++;
+        dest = `${parent}/${stem} (${n})${ext}`;
+      }
+    }
+    this.fs.move(src, dest);
+    this.saveTrashList(list.filter((r) => r.trashName !== trashName));
+    return dest;
+  }
+
+  deleteTrashForever(trashName) {
+    const src = `/Trash/${trashName}`;
+    let existed = false;
+    try {
+      if (this.fs.exists(src)) { this.fs.remove(src); existed = true; }
+    } catch (e) { /* ignore */ }
+    const before = this.trashList();
+    const after = before.filter((r) => r.trashName !== trashName);
+    this.saveTrashList(after);
+    return existed || before.length !== after.length;
+  }
+
+  emptyTrash() {
+    try {
+      if (this.fs.exists('/Trash')) {
+        for (const item of this.fs.list('/Trash')) this.fs.remove(`/Trash/${item.name}`);
+      }
+    } catch (e) { /* ignore */ }
+    this.saveTrashList([]);
+  }
+
+  copyToClipboard(path, mode = 'copy') {
+    const clean = this.fs.normalize(path);
+    if (!this.fs.exists(clean)) return false;
+    this.fileClipboard = { path: clean, mode: mode === 'cut' ? 'cut' : 'copy' };
+    return true;
+  }
+
+  pasteFromClipboard(destDir) {
+    const clip = this.fileClipboard;
+    if (!clip || !this.fs.exists(clip.path)) return null;
+    const dir = this.fs.normalize(destDir || '/Home');
+    if (!this.fs.exists(dir)) this.fs.mkdir(dir);
+    const baseName = clip.path.split('/').pop();
+    const dot = baseName.lastIndexOf('.');
+    const stem = dot > 0 ? baseName.slice(0, dot) : baseName;
+    const ext = dot > 0 ? baseName.slice(dot) : '';
+    const prefix = dir === '/' ? '' : dir;
+    let dest = `${prefix}/${baseName}`;
+    let n = 1;
+    while (this.fs.exists(dest)) {
+      dest = `${prefix}/${stem} (${n})${ext}`;
+      n++;
+    }
+    if (clip.mode === 'cut') {
+      this.fs.move(clip.path, dest);
+      this.fileClipboard = null;
+    } else {
+      this.fs.copy(clip.path, dest);
+    }
+    return dest;
   }
 
   showLock() {
@@ -977,6 +1096,7 @@ export class MintOS {
       { label: 'Terminal', icon: 'terminal', app: 'terminal', color: '#34d399' },
       { label: 'MintPad', icon: 'file-text', app: 'editor', color: '#38bdf8' },
       { label: 'Welcome', icon: 'sparkles', app: 'welcome', color: '#34d399' },
+      { label: 'Trash Can', icon: 'trash', app: 'trash', color: '#fb7185' },
     ];
     this.desktopIconsEl.replaceChildren();
     for (const entry of entries) {
@@ -1038,6 +1158,16 @@ export class MintOS {
             } catch (err) { this.notify({ title: 'Could not create file', message: err.message, icon: 'alert' }); }
           },
         },
+        this.fileClipboard ? {
+          label: `Paste (${this.fileClipboard.mode})`, icon: 'copy',
+          action: () => {
+            try {
+              const dest = this.pasteFromClipboard('/Home');
+              if (dest) this.notify({ title: 'Pasted', message: dest, icon: 'copy' });
+            } catch (err) { this.notify({ title: 'Could not paste', message: err.message, icon: 'alert' }); }
+          },
+        } : null,
+        { label: 'Trash Can', icon: 'trash', action: () => this.openApp('trash') },
         { separator: true },
         { label: 'Open Terminal', icon: 'terminal', action: () => this.openApp('terminal') },
         { label: 'Change wallpaper', icon: 'palette', action: () => this.openApp('settings', { tab: 'appearance' }) },

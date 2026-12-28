@@ -38,7 +38,11 @@ export default {
       h('button', {
         class: 'btn', type: 'button',
         onclick: () => os.openApp('settings', { tab: 'appearance' }),
-      }, iconEl('palette', 13), 'Personalize')
+      }, iconEl('palette', 13), 'Personalize'),
+      h('button', {
+        class: 'btn btn-primary', type: 'button',
+        onclick: () => os.openApp('assistant'),
+      }, iconEl('sparkles', 13), 'Assistant')
     );
 
     root.append(

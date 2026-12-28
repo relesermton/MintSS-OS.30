@@ -156,6 +156,7 @@ Lab; Clock is another installable extra.
 - Archive Viewer: see inside ZIP/TAR/TAR.GZ/GZ archives and extract files (RAR5 listing; RAR extraction unsupported in browsers)
 - Press **F1** on the boot/lock screen for an **MS-DOS** mode (`dir`, `cd`, `type`, `tree`, `exit`…)
 - Notification bar: bell in the top bar with unread badge and a persisted notification center
+- Trash Can (restore/permanent delete) and Welcome **Assistant** button — ask how to use MintSS; right-click menus have New Folder, Delete, Copy, Cut and Paste
 - Right-click the Start button: MintPartition, MintExtarasfeature, MintAppManager, MintPowerShell, MintDevice Manager
 - MintShell Tools-Expansion: `tools-expansion enable`, `import tools from kernel.mint.org`, variables (`Name = ExampleApp`, `$app`), `;` command chaining
 - `.appz` portable apps: executable packages that run directly without installing (JSON or ZIP)
@@ -268,6 +269,8 @@ MintSS-OS-3.0/
    │  ├─ mintarchive.mjs
    │  ├─ calendar.mjs
    │  ├─ photos.mjs
+   │  ├─ trash.mjs
+   │  ├─ assistant.mjs
    │  ├─ mintpartition.mjs
    │  ├─ mintextrasfeature.mjs
    │  ├─ mintappmanager.mjs

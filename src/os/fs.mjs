@@ -157,6 +157,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
 `),
       dir('os', OS_FILES.map((name) => file(name, osFileStub(name)))),
     ]),
+    dir('Trash', []),
   ]);
 }
 

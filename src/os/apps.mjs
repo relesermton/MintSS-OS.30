@@ -41,6 +41,8 @@ import mintpowershell from '../apps/mintpowershell.mjs';
 import mintdevicemanager from '../apps/mintdevicemanager.mjs';
 import calendar from '../apps/calendar.mjs';
 import photos from '../apps/photos.mjs';
+import trash from '../apps/trash.mjs';
+import assistant from '../apps/assistant.mjs';
 import { BUNDLE_APPS } from '../apps/bundle-apps.mjs';
 
 export const APPS = [
@@ -85,6 +87,8 @@ export const APPS = [
   mintdevicemanager,
   calendar,
   photos,
+  trash,
+  assistant,
   ...BUNDLE_APPS,
 ];
 

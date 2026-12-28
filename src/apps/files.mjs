@@ -182,16 +182,16 @@ export default {
     const deleteItem = async (item) => {
       const ok = await confirmDialog({
         title: `Delete “${item.name}”?`,
-        message: item.type === 'dir' ? 'The folder and everything inside it will be removed from MintFS.' : 'This file will be removed from MintFS.',
+        message: item.type === 'dir' ? 'The folder will move to Trash Can. You can restore it from there.' : 'This file will move to Trash Can. You can restore it from there.',
         confirmLabel: 'Delete',
         danger: true,
       });
       if (!ok) return;
       try {
-        fs.remove(join(cwd, item.name));
+        if (!os.moveToTrash(join(cwd, item.name))) throw new Error('Could not move to Trash');
         selected = null;
         render();
-        os.notify({ title: 'Deleted', message: item.name, icon: 'trash', timeout: 2400 });
+        os.notify({ title: 'Moved to Trash', message: item.name, icon: 'trash', timeout: 2400 });
       } catch (err) {
         os.notify({ title: 'Could not delete', message: err.message, icon: 'alert' });
       }
@@ -223,6 +223,17 @@ export default {
         { label: 'Open', icon: item.type === 'dir' ? 'folder-open' : 'file-text', action: () => openItem(item) },
         item.type === 'file' ? { label: item.name.toLowerCase().endsWith('.appz') ? 'Run .appz (no install)' : item.name.toLowerCase().endsWith('.appm') ? 'Install & open .appm' : isArchiveFile(item.name) ? 'Open in Archive Viewer' : ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'avif', 'bmp', 'ico'].includes(extname(item.name).toLowerCase()) ? 'Open in Photos' : MEDIA_EXTS.includes(extname(item.name).toLowerCase()) ? 'Open in MintMedia' : 'Open in MintPad', icon: item.name.toLowerCase().endsWith('.appz') ? 'play' : item.name.toLowerCase().endsWith('.appm') ? 'sparkles' : isArchiveFile(item.name) ? 'cube' : MEDIA_EXTS.includes(extname(item.name).toLowerCase()) ? 'image' : 'file-text', action: () => os.openFile(path) } : null,
         item.type === 'file' ? { label: 'Download', icon: 'download', action: () => downloadItem(item) } : null,
+        { label: 'Copy', icon: 'copy', action: () => { os.copyToClipboard(path, 'copy'); os.notify({ title: 'Copied', message: path, icon: 'copy', timeout: 2000 }); } },
+        { label: 'Cut', icon: 'file', action: () => { os.copyToClipboard(path, 'cut'); os.notify({ title: 'Cut', message: path, icon: 'file', timeout: 2000 }); } },
+        os.fileClipboard ? {
+          label: `Paste (${os.fileClipboard.mode})`, icon: 'copy',
+          action: () => {
+            try {
+              const dest = os.pasteFromClipboard(item.type === 'dir' ? path : cwd);
+              if (dest) { render(); os.notify({ title: 'Pasted', message: dest, icon: 'copy', timeout: 2400 }); }
+            } catch (err) { os.notify({ title: 'Could not paste', message: err.message, icon: 'alert' }); }
+          },
+        } : null,
         { separator: true },
         { label: 'Rename', icon: 'file-text', action: () => renameItem(item) },
         { label: 'Duplicate', icon: 'copy', action: () => duplicateItem(item) },
@@ -407,6 +418,17 @@ export default {
       contextMenu([
         { label: 'New folder', icon: 'folder', action: newFolder },
         { label: 'New file', icon: 'plus', action: newFile },
+        os.fileClipboard ? {
+          label: `Paste (${os.fileClipboard.mode})`, icon: 'copy',
+          action: () => {
+            try {
+              const dest = os.pasteFromClipboard(cwd);
+              if (dest) { render(); os.notify({ title: 'Pasted', message: dest, icon: 'copy', timeout: 2400 }); }
+            } catch (err) { os.notify({ title: 'Could not paste', message: err.message, icon: 'alert' }); }
+          },
+        } : null,
+        { label: 'Import from computer', icon: 'external', action: () => fileInput.click() },
+        { label: 'Trash Can', icon: 'trash', action: () => os.openApp('trash') },
         { separator: true },
         { label: 'Open terminal here', icon: 'terminal', action: () => os.openApp('terminal', { cwd }) },
         { label: 'Refresh', icon: 'refresh', action: render },
