@@ -337,7 +337,7 @@ export class MintOS {
       this.dosPrint('Microsoft(R) MS-DOS(R) Version 6.22');
       this.dosPrint('   (MintSS DOS compatibility shell)');
       this.dosPrint('');
-      this.dosPrint('Type HELP for commands. Type EXIT to return to MintSS.');
+      this.dosPrint('Type HELP for commands. EXIT or F1 returns to MintSS.');
       this.dosPrint('');
     }
     this.dosUpdatePrompt();

@@ -72,12 +72,18 @@ function finish(skipped = false) {
   }, skipped ? 0 : 300);
 }
 
-/* F1 at boot (or on the lock screen) switches to MS-DOS mode. */
+/* F1 toggles MS-DOS mode (at boot, on the lock screen, or on the desktop). */
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'F1' || !os) return;
+  if (os.dosMode) {
+    e.preventDefault();
+    os.exitDos();
+    return;
+  }
   const bootVisible = boot && !boot.classList.contains('hidden');
   const lockVisible = os.lockScreen && !os.lockScreen.classList.contains('hidden');
-  if (!bootVisible && !lockVisible) return;
+  const desktopVisible = os.desktop && !os.desktop.classList.contains('hidden');
+  if (!bootVisible && !lockVisible && !desktopVisible) return;
   e.preventDefault();
   if (timer) clearInterval(timer);
   finished = true;
