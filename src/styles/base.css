@@ -94,7 +94,6 @@ body {
   color: var(--text);
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
@@ -174,10 +173,10 @@ a { color: var(--accent); }
 .boot-title {
   margin: 28px 0 0;
   font-size: clamp(30px, 4.2vw, 42px);
-  font-weight: 650; letter-spacing: -.045em;
+  font-weight: 650; letter-spacing: -.025em;
   color: #effbf5;
 }
-.boot-title span { font-weight: 300; color: #a8c9bc; letter-spacing: -.03em; }
+.boot-title span { font-weight: 300; color: #a8c9bc; letter-spacing: -.015em; }
 .boot-tagline {
   margin: 10px 0 0; font-size: 13.5px; letter-spacing: .01em;
   color: #8fb3a5;
@@ -233,8 +232,8 @@ a { color: var(--accent); }
 }
 .lock-top { position: relative; text-align: center; margin-top: 4vh; }
 .lock-clock {
-  font-size: clamp(72px, 15vw, 156px); font-weight: 180;
-  line-height: .95; letter-spacing: -.06em; color: #f0fbf6;
+  font-size: clamp(72px, 15vw, 156px); font-weight: 320;
+  line-height: .95; letter-spacing: -.025em; color: #f0fbf6;
   font-variant-numeric: tabular-nums;
   text-shadow: 0 10px 60px rgba(0, 0, 0, .3);
 }
