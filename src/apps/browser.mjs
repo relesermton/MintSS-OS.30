@@ -36,7 +36,7 @@ export default {
   minWidth: 520,
   minHeight: 360,
 
-  mount(win) {
+  mount(win, os) {
     const iframe = h('iframe', {
       title: 'Web page',
       referrerpolicy: 'no-referrer',
@@ -80,6 +80,7 @@ export default {
 
     let history = [];
     let index = -1;
+    let frame = null; // active Scramjet frame (null = direct iframe fallback)
 
     const updateNav = () => {
       backBtn.disabled = index <= 0;
@@ -99,12 +100,30 @@ export default {
       startEl.replaceChildren(
         h('div', { class: 'bs-logo' }, logo(54)),
         h('h2', {}, 'Welcome to MintWeb'),
-        h('p', {}, 'A tiny browser inside a tiny operating system. Some sites prefer not to be embedded — if a page stays blank, open it in a real tab.'),
+        h('p', {}, 'A tiny browser inside a tiny operating system. Pages load through Scramjet (a service-worker web proxy), so even sites that refuse embedding still work here.'),
         h('div', { class: 'browser-cards' },
           BOOKMARKS.filter((b) => b.url !== 'mint://start').map((b) => h('button', {
             class: 'browser-card', type: 'button',
             onclick: () => navigate(b.url),
           }, iconEl(b.icon, 16), h('span', {}, h('b', {}, b.name), h('span', {}, hostOf(b.url)))))
+        ),
+        h('div', { class: 'browser-wisp' },
+          h('span', {}, 'WISP server'),
+          h('input', {
+            class: 'field', type: 'text', spellcheck: 'false', autocomplete: 'off',
+            'aria-label': 'WISP server URL',
+            value: os?.scramjet ? os.scramjet.getWispUrl() : '',
+            onchange: (e) => {
+              try {
+                const url = os.scramjet.setWispUrl(e.target.value);
+                e.target.value = url;
+                os.notify?.({ title: 'Scramjet', message: `WISP server set to ${hostOf(url)}`, icon: 'globe' });
+              } catch (err) {
+                os.notify?.({ title: 'Invalid WISP server', message: err.message, icon: 'alert' });
+              }
+            },
+          }),
+          h('span', { class: 'browser-wisp-hint' }, 'Scramjet proxy endpoint — change to run your own (server/wisp.mjs)')
         )
       );
     };
@@ -124,17 +143,33 @@ export default {
       }
       startEl.classList.add('hidden');
       address.value = url;
-      iframe.src = url;
-      status.textContent = `Loading ${hostOf(url)}…`;
+      status.textContent = `Loading ${hostOf(url)} via Scramjet…`;
       iframe.onload = () => {
-        status.textContent = `${hostOf(url)} · if this is blank, the site blocks embedding`;
+        status.textContent = `${hostOf(url)} · loaded${frame ? ' via Scramjet' : ''}`;
       };
+      loadViaScramjet(url);
       if (push) {
         history = history.slice(0, index + 1);
         history.push(url);
         index = history.length - 1;
       }
       updateNav();
+    }
+
+    async function loadViaScramjet(url) {
+      if (!os?.scramjet) {
+        iframe.src = url;
+        return;
+      }
+      try {
+        frame = await os.scramjet.loadInto(iframe);
+        frame.go(url);
+      } catch (err) {
+        console.warn('[MintWeb] Scramjet unavailable, loading directly:', err);
+        frame = null;
+        iframe.src = url;
+        status.textContent = `${hostOf(url)} · direct load (Scramjet unavailable)`;
+      }
     }
 
     form.addEventListener('submit', (e) => {
@@ -160,7 +195,11 @@ export default {
     });
     reloadBtn.addEventListener('click', () => {
       const url = history[index];
-      if (url && url !== 'mint://start') { iframe.src = url; status.textContent = `Reloading ${hostOf(url)}…`; }
+      if (url && url !== 'mint://start') {
+        if (frame) { os.scramjet.reload(); }
+        else { iframe.src = url; }
+        status.textContent = `Reloading ${hostOf(url)}…`;
+      }
     });
     homeBtn.addEventListener('click', () => navigate('mint://start'));
     externalBtn.addEventListener('click', () => {

@@ -41,6 +41,7 @@ import { MintMedia, mediaKind } from './media.mjs';
 import { MintArchive, isArchiveFile } from './archive.mjs';
 import { MintEfi } from './efi.mjs';
 import { BaseCssValidation } from './BASE_CSS_VALIDATION.mjs';
+import { MintScramjet } from './scramjet.mjs';
 import { ensureSystemOsTree } from './osfiles.mjs';
 import { APPS, DOCK_APPS, getApp } from './apps.mjs';
 
@@ -136,6 +137,8 @@ export class MintOS {
     this.efi.ensureEfiPartition();
     this.baseCssValidation = new BaseCssValidation();
     this.init.register({ id: 'base-css-validation', name: 'BASE_CSS_VALIDATION', description: 'Validates base.css tokens, rules and font rendering' });
+    this.scramjet = new MintScramjet(this.storage);
+    this.init.register({ id: 'mint-scramjet', name: 'MintScramjet', description: 'Scramjet web proxy frames for MintWeb (WISP transport)' });
     this.mintwasm = new MintWASM();
     this.init.register({ id: 'mint-wasm', name: 'MintWASM', description: 'WebAssembly module loader' });
     this.vm = new MintVM();
@@ -191,7 +194,7 @@ export class MintOS {
     this.init.register({ id: 'mint-init1b', name: 'MintInit1B', description: 'Session service stage' });
 
     this.init1a = this.init.createUnit('1a', { name: 'MintInit1A', description: 'System services' })
-      .add('mint-tree', 'mint-init', 'mint-kernel', 'mint-storage', 'mint-fs', 'mint-index', 'mint-uefi', 'mint-gl', 'mint-ver', 'mint-os', 'mint-lithium', 'mint-bm', 'mint-bootx64', 'mint-worker', 'mint-register', 'mint-appm', 'mint-zip', 'appm-runner', 'mint-appz', 'mint-fileapi', 'mint-media', 'mint-archive', 'mint-efi', 'base-css-validation');
+      .add('mint-tree', 'mint-init', 'mint-kernel', 'mint-storage', 'mint-fs', 'mint-index', 'mint-uefi', 'mint-gl', 'mint-ver', 'mint-os', 'mint-lithium', 'mint-bm', 'mint-bootx64', 'mint-worker', 'mint-register', 'mint-appm', 'mint-zip', 'appm-runner', 'mint-appz', 'mint-fileapi', 'mint-media', 'mint-archive', 'mint-efi', 'base-css-validation', 'mint-scramjet');
     this.init1b = this.init.createUnit('1b', { name: 'MintInit1B', description: 'Session services' })
       .add('mint-js', 'mint-wasm', 'mint-vm', 'mint-plusone', 'mint-store', 'mint-font', 'mint-cursor', 'mint-m', 'mint-wm', 'mint-desktop');
 
@@ -269,6 +272,7 @@ export class MintOS {
       .register('MintArchive', '3.0.0')
       .register('MintEfi', '3.0.0')
       .register('BASE_CSS_VALIDATION', '1.0.0')
+      .register('MintScramjet', '2.1.0')
       .register('MintInit1A', '3.0.0')
       .register('MintInit1B', '3.0.0')
       .register('MintWorker', '3.0.0')

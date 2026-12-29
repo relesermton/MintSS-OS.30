@@ -839,6 +839,27 @@ export interface BaseCssValidation {
   validate(): BaseCssValidationResult;
 }
 
+export interface ScramjetFrameLike {
+  go(url: string): void;
+  reload(): void;
+  back(): void;
+  forward(): void;
+  element: HTMLIFrameElement;
+}
+
+export interface MintScramjet {
+  ready: boolean;
+  failed: Error | null;
+  getWispUrl(): string;
+  setWispUrl(url: string): string;
+  init(): Promise<MintScramjet>;
+  loadInto(el: HTMLIFrameElement): Promise<ScramjetFrameLike>;
+  go(url: string): boolean;
+  reload(): boolean;
+  back(): boolean;
+  forward(): boolean;
+}
+
 export interface MintWorker {
   size: number;
   run<T = unknown>(task: string, payload?: unknown, options?: { timeout?: number }): Promise<T>;
@@ -918,6 +939,7 @@ export interface MintOS {
   archive: MintArchive;
   efi: MintEfi;
   baseCssValidation: BaseCssValidation;
+  scramjet: MintScramjet;
   notifications: Array<{ id: string; title: string; message: string; icon: string; at: number; read: boolean }>;
   notify(options: ToastOptions): void;
   openApp(id: AppId | string, options?: AppOpenOptions): WindowHandle | null;

@@ -157,6 +157,7 @@ Lab; Clock is another installable extra.
 - Press **F1** on the boot/lock screen for an **MS-DOS** mode (`dir`, `cd`, `type`, `tree`, `exit`…)
 - Notification bar: bell in the top bar with unread badge and a persisted notification center
 - `BASE_CSS_VALIDATION` service — runtime checks of base.css tokens, rules and font rendering (`csscheck` in MintShell, Settings → Developer)
+- MintWeb loads pages through **Scramjet** (vendored in `assets/scramjet/`, WISP transport) instead of a raw iframe, so sites that block embedding still render; the WISP server is configurable on MintWeb's start page (optional local server: `server/wisp.mjs`)
 - Profile pictures: set one in Settings → Desktop (from your computer or MintFS photos), shown on the lock screen and menus
 - Easter eggs: F1 toggles MS-DOS, Konami code, type `minty`, triple-click battery — plus a secret **EFI** partition (`mountVol -EFI -Ik` in MintShell/DOS runs Bootmgfw.fw, Boot.fw, bootRes.fw)
 - Trash Can (restore/permanent delete) and Welcome **Assistant** button — ask how to use MintSS; right-click menus have New Folder, Delete, Copy, Cut and Paste
@@ -208,7 +209,8 @@ MintSS-OS-3.0/
 ├─ package.json
 ├─ tsconfig.json
 ├─ assets/
-│  └─ icon.svg
+│  ├─ icon.svg
+│  └─ scramjet/             # vendored Scramjet bundles for MintWeb
 └─ src/
    ├─ os/
    │  ├─ boot.mjs           # splash screen → lock screen
@@ -371,9 +373,12 @@ appear in the **Mint+1** hub and can be installed or removed at runtime.
 
 ## Notes & limits
 
-- MintWeb embeds external sites in an iframe. Some sites send
-  `X-Frame-Options` / CSP headers and refuse to be embedded; use the ↗ button
-  to open those in a real tab.
+- MintWeb loads external sites through Scramjet (service-worker interception
+  over a WISP proxy server), which bypasses `X-Frame-Options` / CSP embedding
+  blocks. Page traffic goes through the configured WISP server (public
+  `wss://anura.pro/` by default — change it on MintWeb's start page, or run
+  `server/wisp.mjs` locally); if Scramjet can't start, MintWeb falls back to a
+  direct iframe.
 - Storage is limited by the browser's `localStorage` quota (usually around 5 MB).
 - MintJS runs in an isolated iframe with no same-origin access, no MintSS DOM
   access, no network access, and a three-second timeout.

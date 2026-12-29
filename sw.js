@@ -1,13 +1,31 @@
 /* MintSS OS 3.0 · service worker
    Network-first, cache fallback. Keeps MintSS usable offline
-   after the first visit without ever serving stale files online. */
+   after the first visit without ever serving stale files online.
 
-const CACHE = 'mintss-os-3.0.60';
+   Also hosts Scramjet routing for MintWeb: the Scramjet controller
+   service worker (assets/scramjet/controller.sw.js) is imported
+   here and matching requests are delegated to it first. MintWeb
+   uses it to load pages through the WISP proxy instead of a raw
+   iframe, so sites that block embedding still render. */
+
+try {
+  importScripts('./assets/scramjet/controller.sw.js');
+} catch (err) {
+  console.warn('[MintSS] Scramjet controller SW unavailable:', err);
+}
+
+const CACHE = 'mintss-os-3.0.61';
 const SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
   './assets/icon.svg',
+  './assets/scramjet/scramjet.js',
+  './assets/scramjet/scramjet.wasm',
+  './assets/scramjet/controller.api.js',
+  './assets/scramjet/controller.inject.js',
+  './assets/scramjet/controller.sw.js',
+  './assets/scramjet/libcurl-transport.js',
   './src/styles/base.css',
   './src/styles/base_css2.css',
   './src/styles/desktop.css',
@@ -15,6 +33,7 @@ const SHELL = [
   './src/styles/apps.css',
   './src/os/boot.mjs',
   './src/os/BASE_CSS_VALIDATION.mjs',
+  './src/os/scramjet.mjs',
   './src/os/efi.mjs',
   './src/os/kernel.mjs',
   './src/os/ui.mjs',
@@ -116,6 +135,16 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  // Scramjet (MintWeb proxy frames) handles its prefixed requests itself
+  try {
+    if (globalThis.$scramjetController?.shouldRoute?.(event)) {
+      event.respondWith(globalThis.$scramjetController.route(event));
+      return;
+    }
+  } catch (err) {
+    console.warn('[MintSS] Scramjet routing failed, falling back:', err);
+  }
+
   const { request } = event;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
