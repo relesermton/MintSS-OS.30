@@ -157,7 +157,7 @@ Lab; Clock is another installable extra.
 - Press **F1** on the boot/lock screen for an **MS-DOS** mode (`dir`, `cd`, `type`, `tree`, `exit`…)
 - Notification bar: bell in the top bar with unread badge and a persisted notification center
 - `BASE_CSS_VALIDATION` service — runtime checks of base.css tokens, rules and font rendering (`csscheck` in MintShell, Settings → Developer)
-- More apps: **MintConracr** (contracts), **MintCamera** (webcam captures to Pictures), **MintStocks** (simulated paper trading), **MintWeather** (live Open-Meteo forecasts), **MintMusic** (chiptunes + your audio files), **MintAppmStudio** (author/install/publish .appm packages)
+- More apps: **MintConracr** (contracts), **MintCamera** (webcam captures to Pictures), **MintStocks** (simulated paper trading), **MintWeather** (live Open-Meteo forecasts), **MintMusic** (chiptunes + your audio files), **MintAppmStudio** (author/install/publish .appm packages — including **code apps**: write your app in `main.gm3`, save/install it as a `.appm`, publish bundles `main.gm3` in the ZIP, and double-click any `.gm3` file in Files to run it)
 - MintWeb loads pages through **Scramjet** (vendored in `assets/scramjet/`, WISP transport) instead of a raw iframe, so sites that block embedding still render; the WISP server is configurable on MintWeb's start page (optional local server: `server/wisp.mjs`)
 - Profile pictures: set one in Settings → Desktop (from your computer or MintFS photos), shown on the lock screen and menus
 - Easter eggs: F1 toggles MS-DOS, Konami code, type `minty`, triple-click battery — plus a secret **EFI** partition (`mountVol -EFI -Ik` in MintShell/DOS runs Bootmgfw.fw, Boot.fw, bootRes.fw)

@@ -72,6 +72,30 @@ export class MintAppmRunner {
     return m;
   }
 
+  /* Run a standalone main.gm3 code file as a code-kind .appm app. */
+  runGm3(path, os) {
+    this._requireDeps();
+    if (!os || !os.fs) throw new Error('Appm Runner needs the kernel filesystem to run .gm3 files');
+    const code = os.fs.read(path);
+    const base = String(path).split('/').pop().replace(/\.gm3$/i, '') || 'app';
+    const slug = base.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'app';
+    let hash = 0;
+    for (const ch of String(path)) hash = ((hash * 31) + ch.charCodeAt(0)) >>> 0;
+    const manifest = {
+      format: 'mint-appm',
+      version: 1,
+      id: `${slug}-gm3-${hash.toString(36)}`,
+      name: base,
+      icon: 'code',
+      color: '#fb923c',
+      description: `Running ${path} (main.gm3)`,
+      kind: 'code',
+      main: 'main.gm3',
+      code,
+    };
+    return this.runManifest(manifest, os);
+  }
+
   async makeZip(manifestInput, meta = {}) {
     this._requireDeps();
     const text = this.appm.encode(manifestInput);
@@ -79,7 +103,7 @@ export class MintAppmRunner {
     const appVersion = meta.appVersion || '1.0.0';
     const author = meta.author || '';
     const publishedAt = meta.publishedAt || new Date().toISOString();
-    return this.zip.zipTextFiles([
+    const files = [
       { name: `${manifest.id}.appm`, text },
       {
         name: 'manifest.json',
@@ -89,7 +113,11 @@ export class MintAppmRunner {
         name: 'README.txt',
         text: `${manifest.name} (${manifest.id}.appm)\nPublished with DevloperMintSStore.\nInstall: open the .appm in MintSS Files or the MintAppm app.\n`,
       },
-    ]);
+    ];
+    if (manifest.kind === 'code') {
+      files.push({ name: 'main.gm3', text: manifest.code || '' });
+    }
+    return this.zip.zipTextFiles(files);
   }
 
   async _finishPublish(manifest, os, meta, filePath) {

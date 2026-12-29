@@ -1343,6 +1343,9 @@ input[type="range"] { accent-color: var(--accent); }
 .appm-body { margin: 0 18px 14px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
 .appm-url { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--accent); word-break: break-all; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; box-sizing: border-box; }
 .appm-foot { padding: 0 18px 14px; font-size: 11px; }
+.appm-code { flex: 1; min-height: 0; margin: 0 18px 14px; display: flex; }
+.appm-code-frame { flex: 1; width: 100%; min-height: 220px; border: 1px solid var(--line); border-radius: 12px; background: #0a1712; }
+.mstudio-code { min-height: 170px; resize: vertical; font-family: var(--font-mono); font-size: 11px; line-height: 1.55; }
 .btn.small { padding: 4px 8px; font-size: 10px; }
 .files-app.drag-over { outline: 2px dashed var(--accent); outline-offset: -6px; }
 
@@ -1447,6 +1450,8 @@ input[type="range"] { accent-color: var(--accent); }
 .mstudio-idrow .mcon-field { flex: 1; min-width: 0; }
 .mstudio-color { min-height: 34px; padding: 3px; }
 .mstudio-error { margin: 0; font-size: 11px; color: var(--danger); min-height: 14px; }
+.mstudio-codewrap { display: flex; flex-direction: column; gap: 6px; }
+.mstudio-codebar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 10px; }
 @media (max-width: 700px) { .mcon-side2 { display: none; } .mcon-side { width: 150px; } }
 
 /* ══ MintCamera ══════════════════════════════════════════════════ */

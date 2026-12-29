@@ -8,6 +8,20 @@ const DRAFT_KEY = 'mintappmstudio.draft';
 const PROJECTS_DIR = '/Home/Projects';
 const ICON_CHOICES = ['sparkles', 'leaf', 'gamepad', 'music', 'image', 'code', 'globe', 'rocket', 'star', 'heart', 'palette', 'terminal', 'camera', 'cloud', 'chart', 'file-text', 'calculator', 'calendar', 'clock'];
 
+const GM3_TEMPLATE = `// main.gm3 — your app code, written in MintAppmStudio.
+// Runs sandboxed when the app opens. Helpers:
+//   Mint.el(tag, className, text, parent)  — create + append an element
+//   Mint.log(message)                      — append a line to the log
+//   document.getElementById('app')         — the app root element
+
+const app = document.getElementById('app');
+app.innerHTML = '<h1>Hello from main.gm3</h1>';
+Mint.el('p', '', 'Edit this code in MintAppmStudio, then Save + Install to run your app.');
+
+const button = Mint.el('button', '', 'Click me');
+button.onclick = () => Mint.log('It works! main.gm3 is alive.');
+`;
+
 export default {
   id: 'mintappmstudio',
   name: 'MintAppmStudio',
@@ -18,7 +32,7 @@ export default {
   width: 840, height: 600, minWidth: 560, minHeight: 420,
 
   mount(win, os) {
-    let draft = { name: 'My App', id: 'my-app', icon: 'sparkles', color: '#38bdf8', description: 'A tiny .appm application', kind: 'note', text: 'Hello from MintAppmStudio!', target: 'files', url: 'https://example.com', appVersion: '1.0.0', author: '' };
+    let draft = { name: 'My App', id: 'my-app', icon: 'sparkles', color: '#38bdf8', description: 'A tiny .appm application', kind: 'note', text: 'Hello from MintAppmStudio!', target: 'files', url: 'https://example.com', code: '', appVersion: '1.0.0', author: '' };
     try { Object.assign(draft, os.storage.get(DRAFT_KEY, {}) || {}); } catch { /* fresh draft */ }
 
     const status = h('span', { class: 'muted' }, '');
@@ -51,6 +65,24 @@ export default {
     const payloadLaunch = h('label', { class: 'mcon-field' }, h('span', {}, 'Launch app'), targetSel);
     const payloadLink = h('label', { class: 'mcon-field' }, h('span', {}, 'Link URL'), urlInput);
 
+    const codeArea = h('textarea', { class: 'field mcon-terms mstudio-code', spellcheck: 'false', placeholder: '// main.gm3 — write your app code here…' });
+    codeArea.value = draft.code || '';
+    const templateBtn = h('button', {
+      class: 'btn', type: 'button', onclick: async () => {
+        if (codeArea.value.trim()) {
+          const ok = await confirmDialog({ title: 'Replace code?', message: 'Replace the current main.gm3 code with the starter template?', confirmLabel: 'Replace', danger: true });
+          if (!ok) return;
+        }
+        codeArea.value = GM3_TEMPLATE;
+        syncFromForm();
+      },
+    }, iconEl('code', 12), 'Insert main.gm3 template');
+    const payloadCode = h('div', { class: 'mstudio-codewrap' },
+      h('label', { class: 'mcon-field' }, h('span', {}, 'Code — main.gm3'), codeArea),
+      h('div', { class: 'mstudio-codebar' },
+        templateBtn,
+        h('span', { class: 'muted' }, 'Saved as /Home/Projects/<id>/main.gm3 — double-click it in Files to run.')));
+
     function manifestFromForm() {
       return {
         format: 'mint-appm',
@@ -64,6 +96,8 @@ export default {
         text: textArea.value,
         target: targetSel.value,
         url: urlInput.value.trim(),
+        code: codeArea.value,
+        main: 'main.gm3',
       };
     }
 
@@ -72,12 +106,14 @@ export default {
         name: inputs.name?.value || '', id: inputs.id?.value || '', icon: iconSel.value,
         color: colorInput.value, description: inputs.description?.value || '',
         kind: kindSel.value, text: textArea.value, target: targetSel.value,
-        url: urlInput.value, appVersion: inputs.appVersion?.value || '1.0.0', author: inputs.author?.value || '',
+        url: urlInput.value, code: codeArea.value,
+        appVersion: inputs.appVersion?.value || '1.0.0', author: inputs.author?.value || '',
       };
       try { os.storage.set(DRAFT_KEY, draft); } catch { /* ignore */ }
       payloadNote.style.display = draft.kind === 'note' ? '' : 'none';
       payloadLaunch.style.display = draft.kind === 'launch' ? '' : 'none';
       payloadLink.style.display = draft.kind === 'link' ? '' : 'none';
+      payloadCode.style.display = draft.kind === 'code' ? '' : 'none';
       try {
         preview.textContent = encodeAppm(manifestFromForm());
         errorEl.textContent = '';
@@ -87,7 +123,7 @@ export default {
       }
     }
 
-    [kindSel, iconSel, targetSel, colorInput, textArea, urlInput].forEach((el) => {
+    [kindSel, iconSel, targetSel, colorInput, textArea, urlInput, codeArea].forEach((el) => {
       el.addEventListener('input', syncFromForm);
       el.addEventListener('change', syncFromForm);
     });
@@ -97,12 +133,43 @@ export default {
       syncFromForm();
     } }, iconEl('refresh', 12), 'Slug');
 
+    function fillFromManifest(m) {
+      inputs.name.value = m.name || '';
+      inputs.id.value = m.id || '';
+      iconSel.value = m.icon || 'sparkles';
+      if (/^#[0-9a-f]{6}$/i.test(m.color || '')) colorInput.value = m.color;
+      inputs.description.value = m.description || '';
+      kindSel.value = m.kind || 'note';
+      textArea.value = m.text || '';
+      targetSel.value = m.target || 'files';
+      urlInput.value = m.url || '';
+      codeArea.value = m.code || '';
+      syncFromForm();
+      status.textContent = `Loaded ${m.id}.appm`;
+    }
+
+    function pickFile(accept, onText) {
+      const input = h('input', { class: 'hidden', type: 'file', accept, 'aria-label': 'Open file' });
+      input.addEventListener('change', async () => {
+        const file = input.files?.[0];
+        if (!file) return;
+        try { await onText(await file.text()); }
+        catch (e) { os.notify({ title: 'Could not open file', message: e.message, icon: 'alert' }); }
+      });
+      input.click();
+    }
+
     function saveAppm() {
       let manifest;
       try { manifest = parseAppm(encodeAppm(manifestFromForm())); }
       catch (e) { os.notify({ title: 'Invalid manifest', message: e.message, icon: 'alert' }); return null; }
       const path = `${PROJECTS_DIR}/${manifest.id}.appm`;
       os.fs.write(path, encodeAppm(manifest));
+      if (manifest.kind === 'code') {
+        const gm3Path = `${PROJECTS_DIR}/${manifest.id}/main.gm3`;
+        try { os.fs.mkdir(`${PROJECTS_DIR}/${manifest.id}`); } catch { /* exists */ }
+        os.fs.write(gm3Path, manifest.code || '');
+      }
       return { manifest, path };
     }
 
@@ -173,7 +240,17 @@ export default {
         field('Version (publish)', 'appVersion')),
       field('Description', 'description'),
       field('Author (publish)', 'author', { placeholder: 'Optional' }),
-      payloadNote, payloadLaunch, payloadLink,
+      payloadNote, payloadLaunch, payloadLink, payloadCode,
+      h('div', { class: 'mcon-actions' },
+        h('button', { class: 'btn', type: 'button', onclick: () => pickFile('.appm,.json', async (text) => {
+          try { fillFromManifest(parseAppm(text)); } catch (e) { os.notify({ title: 'Could not open .appm', message: e.message, icon: 'alert' }); }
+        }) }, iconEl('folder-open', 12), 'Open .appm…'),
+        h('button', { class: 'btn', type: 'button', onclick: () => pickFile('.gm3,.js,.txt', async (text) => {
+          kindSel.value = 'code';
+          codeArea.value = text;
+          syncFromForm();
+          os.notify({ title: 'main.gm3 loaded', message: 'Code loaded into the editor.', icon: 'code' });
+        }) }, iconEl('code', 12), 'Open main.gm3…')),
       errorEl,
       h('div', { class: 'mcon-actions' }, saveBtn, installBtn, openBtn, publishBtn, deleteBtn),
     );

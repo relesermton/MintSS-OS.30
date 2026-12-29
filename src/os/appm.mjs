@@ -26,8 +26,9 @@ import { h, iconEl } from './ui.mjs';
 
 export const APPM_FORMAT = 'mint-appm';
 export const APPM_VERSION = 1;
-export const APPM_KINDS = ['note', 'launch', 'link'];
+export const APPM_KINDS = ['note', 'launch', 'link', 'code'];
 export const APPZ_FORMAT = 'mint-appz';
+export const GM3_MAIN = 'main.gm3';
 
 export function appmIdFromName(name) {
   const slug = String(name || '').toLowerCase().trim()
@@ -70,6 +71,9 @@ function cleanManifest(data) {
   };
   if (kind === 'note') {
     manifest.text = typeof data.text === 'string' ? data.text : '';
+  } else if (kind === 'code') {
+    manifest.main = GM3_MAIN;
+    manifest.code = typeof data.code === 'string' ? data.code : '';
   } else if (kind === 'launch') {
     manifest.target = String(data.target || '').trim().toLowerCase();
     if (!manifest.target) throw new Error('.appm launch needs a target app id');
@@ -95,6 +99,58 @@ export function parseAppm(text) {
 
 export function encodeAppm(manifest) {
   return JSON.stringify(cleanManifest(manifest), null, 2) + '\n';
+}
+
+/* Sandboxed frame that runs a main.gm3 code app. The app's code runs
+   in an opaque-origin iframe (allow-scripts only) with a tiny Mint
+   helper: Mint.el(tag, cls, text, parent), Mint.log(msg), and an
+   on-page error banner. */
+export function gm3Frame(code) {
+  const safeCode = String(code || '').replace(/<\/script>/gi, '<\\/script>');
+  const doc = `<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  body { margin: 0; padding: 16px; background: #0a1712; color: #e9f7f1; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
+  h1 { font-size: 20px; margin: 4px 0 8px; } p { color: #a4c4b7; line-height: 1.5; }
+  button { margin-top: 10px; padding: 8px 14px; border-radius: 99px; border: 1px solid #2b5746; background: #123528; color: #e9f7f1; cursor: pointer; }
+  button:hover { background: #1a4a36; }
+  #log { margin-top: 14px; font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: #7ee2b8; white-space: pre-wrap; }
+  #err { display: none; margin-bottom: 12px; padding: 9px 12px; border-radius: 8px; background: #3a1020; color: #fda4af; font-family: ui-monospace, Menlo, monospace; font-size: 11px; white-space: pre-wrap; }
+</style></head><body>
+<div id="err"></div>
+<div id="app"></div>
+<div id="log"></div>
+<script>
+  var Mint = {
+    root: document.getElementById('app'),
+    el: function (tag, cls, text, parent) {
+      var node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text != null) node.textContent = text;
+      (parent || document.getElementById('app')).appendChild(node);
+      return node;
+    },
+    log: function (msg) {
+      var log = document.getElementById('log');
+      log.textContent += String(msg) + '\\n';
+    }
+  };
+  window.addEventListener('error', function (e) {
+    var err = document.getElementById('err');
+    err.style.display = 'block';
+    err.textContent = 'Error in main.gm3: ' + (e.message || 'unknown error');
+  });
+<\/script>
+<script>
+${safeCode}
+<\/script>
+</body></html>`;
+  const iframe = h('iframe', {
+    class: 'appm-code-frame',
+    title: 'main.gm3 app',
+    sandbox: 'allow-scripts',
+  });
+  iframe.srcdoc = doc;
+  return iframe;
 }
 
 export class MintAppm {
@@ -151,6 +207,8 @@ export class MintAppm {
           class: 'btn primary', type: 'button',
           onclick: () => os.openApp(m.target),
         }, iconEl('play', 13), 'Launch'));
+    } else if (m.kind === 'code') {
+      body = h('div', { class: 'appm-code' }, gm3Frame(m.code || ''));
     } else if (m.kind === 'link') {
       body = h('div', { class: 'appm-body' },
         h('div', { class: 'appm-url' }, m.url),
@@ -164,7 +222,7 @@ export class MintAppm {
     const root = h('div', { class: 'app ph-real-app' },
       h('div', { class: 'app-toolbar' },
         h('span', { class: 'pill accent' }, iconEl(m.icon || 'sparkles', 13), m.name),
-        h('span', { class: 'pill' }, `.appm · ${m.kind}`),
+        h('span', { class: 'pill' }, m.kind === 'code' ? '.appm · code (main.gm3)' : `.appm · ${m.kind}`),
         h('span', { class: 'grow' }),
         h('span', { class: 'muted' }, `${m.id}.appm`)
       ),

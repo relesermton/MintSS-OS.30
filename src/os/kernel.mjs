@@ -1363,6 +1363,14 @@ export class MintOS {
       });
       return null;
     }
+    if (String(path).toLowerCase().endsWith('.gm3')) {
+      try {
+        this.appmRunner.runGm3(path, this);
+      } catch (e) {
+        this.notify({ title: 'Could not run .gm3', message: e.message, icon: 'alert' });
+      }
+      return null;
+    }
     if (String(path).toLowerCase().endsWith('.appm')) {
       try {
         const manifest = this.appm.installFromFile(path);
