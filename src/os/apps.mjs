@@ -43,6 +43,12 @@ import calendar from '../apps/calendar.mjs';
 import photos from '../apps/photos.mjs';
 import trash from '../apps/trash.mjs';
 import assistant from '../apps/assistant.mjs';
+import mintconracr from '../apps/mintconracr.mjs';
+import mintcamera from '../apps/mintcamera.mjs';
+import mintstocks from '../apps/mintstocks.mjs';
+import mintweather from '../apps/mintweather.mjs';
+import mintmusic from '../apps/mintmusic.mjs';
+import mintappmstudio from '../apps/mintappmstudio.mjs';
 import { BUNDLE_APPS } from '../apps/bundle-apps.mjs';
 
 export const APPS = [
@@ -89,6 +95,12 @@ export const APPS = [
   photos,
   trash,
   assistant,
+  mintconracr,
+  mintcamera,
+  mintstocks,
+  mintweather,
+  mintmusic,
+  mintappmstudio,
   ...BUNDLE_APPS,
 ];
 

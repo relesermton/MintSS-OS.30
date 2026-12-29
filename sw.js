@@ -14,7 +14,7 @@ try {
   console.warn('[MintSS] Scramjet controller SW unavailable:', err);
 }
 
-const CACHE = 'mintss-os-3.0.61';
+const CACHE = 'mintss-os-3.0.62';
 const SHELL = [
   './',
   './index.html',
@@ -116,6 +116,12 @@ const SHELL = [
   './src/apps/photos.mjs',
   './src/apps/trash.mjs',
   './src/apps/assistant.mjs',
+  './src/apps/mintconracr.mjs',
+  './src/apps/mintcamera.mjs',
+  './src/apps/mintstocks.mjs',
+  './src/apps/mintweather.mjs',
+  './src/apps/mintmusic.mjs',
+  './src/apps/mintappmstudio.mjs',
 ];
 
 self.addEventListener('install', (event) => {
