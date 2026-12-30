@@ -471,6 +471,21 @@ kbd {
 .bios-row.info .bios-row-value { color: #9db8e8; }
 .bios-foot { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 10px 16px; border-top: 1px solid #35507e; background: #122242; font-size: 11px; color: #8fb0e8; }
 
+/* ── Boot menu (press 1 at boot) ──────────────────────────── */
+.bootmenu-screen { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 18px; background: #050b18; color: #c9d6ee; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; animation: fade-in .18s ease both; }
+.bootmenu-box { width: min(560px, 100%); border: 1px solid #35507e; background: #0a1428; box-shadow: 0 0 0 4px #050b18, 0 24px 70px rgba(0, 0, 0, .6); }
+.bootmenu-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #35507e; background: #122242; }
+.bootmenu-title { font-size: 15px; font-weight: 700; letter-spacing: .04em; color: #eaf1ff; }
+.bootmenu-head-right { font-size: 11px; color: #8fb0e8; }
+.bootmenu-sub { margin: 0; padding: 12px 16px 2px; font-size: 11.5px; color: #8fb0e8; }
+.bootmenu-list { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 14px; }
+.bootmenu-row { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 9px 10px; font-size: 13px; cursor: pointer; }
+.bootmenu-row.sel { background: #2f6fed; color: #fff; }
+.bootmenu-row-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bootmenu-row-hint { color: #8fb0e8; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bootmenu-row.sel .bootmenu-row-hint { color: #dbeafe; }
+.bootmenu-foot { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 10px 16px; border-top: 1px solid #35507e; background: #122242; font-size: 11px; color: #8fb0e8; }
+
 /* ── MS-DOS mode (F1) ─────────────────────────────────────── */
 .boot-dos-hint { margin-top: 10px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: rgba(167, 243, 208, .6); animation: dos-blink 1.6s steps(2) infinite; }
 .boot-dos-hint kbd { border: 1px solid rgba(255, 255, 255, .35); border-radius: 4px; padding: 1px 6px; font-family: inherit; }

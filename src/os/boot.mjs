@@ -100,21 +100,31 @@ document.addEventListener('keydown', (e) => {
   os.enterDos();
 });
 
-/* Press 2 during the splash to open the MintBIOS setup utility.
-   The boot sequence pauses; leaving BIOS resumes it. */
-document.addEventListener('keydown', (e) => {
-  if (e.key !== '2' || !os || finished || os.bios?.isOpen?.()) return;
-  if (!boot || boot.classList.contains('hidden')) return;
-  e.preventDefault();
+/* Press 1 during the splash for the boot menu, 2 for the MintBIOS
+   setup utility. The boot sequence pauses; leaving either resumes it. */
+function pauseBoot() {
   if (timer) { clearInterval(timer); timer = null; }
   boot.classList.add('hidden');
   boot.classList.remove('leaving');
-  os.bios.open(os, {
-    onExit: () => {
-      boot.classList.remove('hidden');
-      startTimer();
-    },
-  });
+}
+
+function resumeBoot() {
+  boot.classList.remove('hidden');
+  startTimer();
+}
+
+document.addEventListener('keydown', (e) => {
+  if (!os || finished || !boot || boot.classList.contains('hidden')) return;
+  if (os.bios?.isOpen?.() || os.bootMenu?.isOpen?.()) return;
+  if (e.key === '2') {
+    e.preventDefault();
+    pauseBoot();
+    os.bios.open(os, { onExit: resumeBoot });
+  } else if (e.key === '1') {
+    e.preventDefault();
+    pauseBoot();
+    os.bootMenu.open(os, { onResumeBoot: resumeBoot });
+  }
 });
 
 function bootTick() {

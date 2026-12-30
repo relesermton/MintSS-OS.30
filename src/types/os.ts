@@ -876,6 +876,15 @@ export interface MintBIOS {
   open(os: MintOS, options?: MintBiosExitOptions): void;
 }
 
+export interface MintBootMenuOptions {
+  onResumeBoot?: () => void;
+}
+
+export interface MintBootMenu {
+  isOpen(): boolean;
+  open(os: MintOS, options?: MintBootMenuOptions): void;
+}
+
 export interface MintWorker {
   size: number;
   run<T = unknown>(task: string, payload?: unknown, options?: { timeout?: number }): Promise<T>;
@@ -957,6 +966,7 @@ export interface MintOS {
   baseCssValidation: BaseCssValidation;
   scramjet: MintScramjet;
   bios: MintBIOS;
+  bootMenu: MintBootMenu;
   notifications: Array<{ id: string; title: string; message: string; icon: string; at: number; read: boolean }>;
   notify(options: ToastOptions): void;
   openApp(id: AppId | string, options?: AppOpenOptions): WindowHandle | null;

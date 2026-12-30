@@ -559,6 +559,10 @@ export default {
         print('Opening MintBIOS setup… (Esc exits, F10 saves & continues)', 'term-accent');
         os.bios.open(os);
       },
+      bootmenu() {
+        print('Opening boot menu…', 'term-accent');
+        os.bootMenu.open(os);
+      },
       'tools-expansion'(args = []) {
         const sub = String(args[0] || 'status').toLowerCase();
         if (sub === 'enable' || sub === 'on' || sub === 'true') {
