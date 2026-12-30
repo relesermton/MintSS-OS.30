@@ -508,8 +508,7 @@ kbd {
 .cs-rsod-body { text-align: center; }
 .cs-rsod-big { font-size: 26px; font-weight: 700; }
 .cs-wsod { background: #fff; color: #111; font-family: "Segoe UI", -apple-system, Roboto, sans-serif; }
-.cs-wsod-body { font-family: inherit; }
-.cs-wsod-face { font-size: 72px; font-weight: 300; margin: 0 0 14px; }
+.cs-wsod-body { height: 100%; }
 .cs-nodevice { background: #000; color: #e8e8e8; }
 .cs-nodevice-body { padding: 22px 28px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; line-height: 1.5; }
 .cs-nodevice-body p { margin: 0; white-space: pre-wrap; }

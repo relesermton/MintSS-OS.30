@@ -72,10 +72,7 @@ const BUILDERS = {
     h('p', {}, '(80010002)'),
     h('p', {}, 'MintSS encountered a fatal exception and cannot continue.'),
     h('p', { class: 'cs-hint' }, 'Press any key to restart')),
-  wsod: () => h('div', { class: 'cs-simple cs-wsod-body' },
-    h('p', { class: 'cs-wsod-face' }, ':('),
-    h('p', {}, 'Your MintSS needs to restart.'),
-    h('p', { class: 'cs-hint' }, 'Press any key to restart')),
+  wsod: () => h('div', { class: 'cs-wsod-body' }), // pure white — no face, no text (any key restarts)
   nodevice: () => h('div', { class: 'cs-nodevice-body' },
     h('p', {}, 'MintBM Boot Manager'),
     h('p', {}, ''),
