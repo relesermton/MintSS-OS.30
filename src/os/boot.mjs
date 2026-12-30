@@ -64,6 +64,14 @@ function finish(skipped = false) {
   if (os?.init) addLog(`${os.init.running().length} MintInit services online`);
   setTimeout(() => {
     boot.classList.add('leaving');
+    let dosDefault = false;
+    try { dosDefault = !!os.storage?.get('mintbios.settings', {})?.dosDefault; } catch { /* no BIOS settings */ }
+    if (dosDefault) {
+      boot.classList.add('hidden');
+      boot.classList.remove('leaving');
+      os.enterDos();
+      return;
+    }
     os.showLock();
     setTimeout(() => {
       boot.classList.add('hidden');
@@ -92,16 +100,44 @@ document.addEventListener('keydown', (e) => {
   os.enterDos();
 });
 
+/* Press 2 during the splash to open the MintBIOS setup utility.
+   The boot sequence pauses; leaving BIOS resumes it. */
+document.addEventListener('keydown', (e) => {
+  if (e.key !== '2' || !os || finished || os.bios?.isOpen?.()) return;
+  if (!boot || boot.classList.contains('hidden')) return;
+  e.preventDefault();
+  if (timer) { clearInterval(timer); timer = null; }
+  boot.classList.add('hidden');
+  boot.classList.remove('leaving');
+  os.bios.open(os, {
+    onExit: () => {
+      boot.classList.remove('hidden');
+      startTimer();
+    },
+  });
+});
+
+function bootTick() {
+  if (step >= STEPS.length) { finish(); return; }
+  const s = STEPS[step++];
+  bar.style.width = `${s.pct}%`;
+  progress.setAttribute('aria-valuenow', String(s.pct));
+  status.textContent = s.status;
+  addLog(s.log);
+}
+
+function startTimer() {
+  if (timer || finished || !os) return;
+  let intervalMs = reduced ? 80 : 235;
+  try {
+    if (os.storage?.get('mintbios.settings', {})?.splashSkip) intervalMs = 24;
+  } catch { /* keep default pace */ }
+  timer = setInterval(bootTick, intervalMs);
+}
+
 if (os) {
-  timer = setInterval(() => {
-    if (step >= STEPS.length) { finish(); return; }
-    const s = STEPS[step++];
-    bar.style.width = `${s.pct}%`;
-    progress.setAttribute('aria-valuenow', String(s.pct));
-    status.textContent = s.status;
-    addLog(s.log);
-  }, reduced ? 80 : 235);
   boot.addEventListener('click', () => finish(true), { once: true });
+  startTimer();
 }
 
 /* Offline support after the first visit (network-first, so no stale files). */

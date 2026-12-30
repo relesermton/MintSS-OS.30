@@ -154,7 +154,7 @@ Lab; Clock is another installable extra.
 - MintMedia: view PNG/JPG/GIF/SVG/WebP images, MP4/WebM video and MP3/WAV/OGG audio (double-click in Files)
 - Calendar app with per-day events, and Photos app (gallery + slideshow for all images; images open in Photos)
 - Archive Viewer: see inside ZIP/TAR/TAR.GZ/GZ archives and extract files (RAR5 listing; RAR extraction unsupported in browsers)
-- Press **F1** on the boot/lock screen for an **MS-DOS** mode (`dir`, `cd`, `type`, `tree`, `exit`…)
+- Press **F1** on the boot/lock screen for an **MS-DOS** mode (`dir`, `cd`, `type`, `tree`, `exit`…), or **2** at boot for the **MintBIOS** setup utility (fast boot, DOS-by-default, sounds, password; also `bios` in MintShell)
 - Notification bar: bell in the top bar with unread badge and a persisted notification center
 - `BASE_CSS_VALIDATION` service — runtime checks of base.css tokens, rules and font rendering (`csscheck` in MintShell, Settings → Developer)
 - More apps: **MintConracr** (contracts), **MintCamera** (webcam captures to Pictures), **MintStocks** (simulated paper trading), **MintWeather** (live Open-Meteo forecasts), **MintMusic** (chiptunes + your audio files), **MintAppmStudio** (author/install/publish .appm packages — including **code apps**: write your app in `main.gm3`, save/install it as a `.appm`, publish bundles `main.gm3` in the ZIP, and double-click any `.gm3` file in Files to run it)

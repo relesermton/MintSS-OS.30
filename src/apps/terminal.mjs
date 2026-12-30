@@ -555,6 +555,10 @@ export default {
         print(`MintBootX64 · ${x.arch} ${x.stage} · ${x.mode} · ${x.firmware}`, 'term-ok');
         print(`  ${x.note}`, 'term-dim');
       },
+      bios() {
+        print('Opening MintBIOS setup… (Esc exits, F10 saves & continues)', 'term-accent');
+        os.bios.open(os);
+      },
       'tools-expansion'(args = []) {
         const sub = String(args[0] || 'status').toLowerCase();
         if (sub === 'enable' || sub === 'on' || sub === 'true') {

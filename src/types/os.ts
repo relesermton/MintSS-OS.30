@@ -860,6 +860,22 @@ export interface MintScramjet {
   forward(): boolean;
 }
 
+export interface MintBiosSettings {
+  splashSkip: boolean;
+  dosDefault: boolean;
+}
+
+export interface MintBiosExitOptions {
+  onExit?: (mode: 'save-continue' | 'discard-continue' | 'save-reset' | 'discard-reset') => void;
+}
+
+export interface MintBIOS {
+  isOpen(): boolean;
+  getSettings(): MintBiosSettings;
+  saveSettings(settings: MintBiosSettings): void;
+  open(os: MintOS, options?: MintBiosExitOptions): void;
+}
+
 export interface MintWorker {
   size: number;
   run<T = unknown>(task: string, payload?: unknown, options?: { timeout?: number }): Promise<T>;
@@ -940,6 +956,7 @@ export interface MintOS {
   efi: MintEfi;
   baseCssValidation: BaseCssValidation;
   scramjet: MintScramjet;
+  bios: MintBIOS;
   notifications: Array<{ id: string; title: string; message: string; icon: string; at: number; read: boolean }>;
   notify(options: ToastOptions): void;
   openApp(id: AppId | string, options?: AppOpenOptions): WindowHandle | null;

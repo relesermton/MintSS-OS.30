@@ -452,6 +452,25 @@ kbd {
 :root[data-compact="true"] .topbar { --topbar-h: 34px; }
 :root[data-compact="true"] .win-title { font-size: 11px; }
 
+/* ── MintBIOS setup (press 2 at boot) ─────────────────────── */
+.bios-screen { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 18px; background: #050b18; color: #c9d6ee; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; animation: fade-in .18s ease both; }
+.bios-box { width: min(680px, 100%); max-height: 100%; overflow-y: auto; border: 1px solid #35507e; background: #0a1428; box-shadow: 0 0 0 4px #050b18, 0 24px 70px rgba(0, 0, 0, .6); }
+.bios-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #35507e; background: #122242; }
+.bios-title { font-size: 15px; font-weight: 700; letter-spacing: .04em; color: #eaf1ff; }
+.bios-head-right { font-size: 11px; color: #8fb0e8; }
+.bios-tabs { display: flex; gap: 2px; padding: 8px 12px 0; border-bottom: 1px solid #35507e; }
+.bios-tab { background: transparent; border: 1px solid transparent; border-bottom: 0; color: #8fb0e8; font: inherit; font-size: 12.5px; padding: 6px 14px; cursor: pointer; }
+.bios-tab.active { background: #1b3465; border-color: #35507e; color: #eaf1ff; }
+.bios-body { padding: 12px 16px 16px; min-height: 240px; }
+.bios-row { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 7px 10px; font-size: 13px; cursor: default; }
+.bios-row.sel { background: #2f6fed; color: #fff; }
+.bios-row.sel .bios-row-value { color: #dbeafe; }
+.bios-row.info { cursor: default; }
+.bios-row-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bios-row-value { color: #7ee2b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bios-row.info .bios-row-value { color: #9db8e8; }
+.bios-foot { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 10px 16px; border-top: 1px solid #35507e; background: #122242; font-size: 11px; color: #8fb0e8; }
+
 /* ── MS-DOS mode (F1) ─────────────────────────────────────── */
 .boot-dos-hint { margin-top: 10px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: rgba(167, 243, 208, .6); animation: dos-blink 1.6s steps(2) infinite; }
 .boot-dos-hint kbd { border: 1px solid rgba(255, 255, 255, .35); border-radius: 4px; padding: 1px 6px; font-family: inherit; }
