@@ -45,6 +45,7 @@ import { MintScramjet } from './scramjet.mjs';
 import { MintBIOS } from './mintbios.mjs';
 import { MintBootMenu } from './bootmenu.mjs';
 import { MintPalette } from './palette.mjs';
+import { MintCrashScreens } from './crashscreens.mjs';
 import { ensureSystemOsTree } from './osfiles.mjs';
 import { APPS, DOCK_APPS, getApp } from './apps.mjs';
 
@@ -149,6 +150,8 @@ export class MintOS {
     this.palette = new MintPalette(this.storage);
     this.palette.bind(this);
     this.init.register({ id: 'mint-palette', name: 'MintPalette', description: 'Global quick launcher (Ctrl+K)' });
+    this.crashScreens = new MintCrashScreens(this.storage);
+    this.init.register({ id: 'mint-crashscreens', name: 'MintCrashScreens', description: 'BSOD / Black / PSOD / RSOD / WSOD / No bootable device screens' });
     this.mintwasm = new MintWASM();
     this.init.register({ id: 'mint-wasm', name: 'MintWASM', description: 'WebAssembly module loader' });
     this.vm = new MintVM();
@@ -204,7 +207,7 @@ export class MintOS {
     this.init.register({ id: 'mint-init1b', name: 'MintInit1B', description: 'Session service stage' });
 
     this.init1a = this.init.createUnit('1a', { name: 'MintInit1A', description: 'System services' })
-      .add('mint-tree', 'mint-init', 'mint-kernel', 'mint-storage', 'mint-fs', 'mint-index', 'mint-uefi', 'mint-gl', 'mint-ver', 'mint-os', 'mint-lithium', 'mint-bm', 'mint-bootx64', 'mint-worker', 'mint-register', 'mint-appm', 'mint-zip', 'appm-runner', 'mint-appz', 'mint-fileapi', 'mint-media', 'mint-archive', 'mint-efi', 'base-css-validation', 'mint-scramjet', 'mint-bios', 'mint-bootmenu', 'mint-palette');
+      .add('mint-tree', 'mint-init', 'mint-kernel', 'mint-storage', 'mint-fs', 'mint-index', 'mint-uefi', 'mint-gl', 'mint-ver', 'mint-os', 'mint-lithium', 'mint-bm', 'mint-bootx64', 'mint-worker', 'mint-register', 'mint-appm', 'mint-zip', 'appm-runner', 'mint-appz', 'mint-fileapi', 'mint-media', 'mint-archive', 'mint-efi', 'base-css-validation', 'mint-scramjet', 'mint-bios', 'mint-bootmenu', 'mint-palette', 'mint-crashscreens');
     this.init1b = this.init.createUnit('1b', { name: 'MintInit1B', description: 'Session services' })
       .add('mint-js', 'mint-wasm', 'mint-vm', 'mint-plusone', 'mint-store', 'mint-font', 'mint-cursor', 'mint-m', 'mint-wm', 'mint-desktop');
 
@@ -286,6 +289,7 @@ export class MintOS {
       .register('MintBIOS', '1.0.0')
       .register('MintBootMenu', '1.0.0')
       .register('MintPalette', '1.0.0')
+      .register('MintCrashScreens', '1.0.0')
       .register('MintInit1A', '3.0.0')
       .register('MintInit1B', '3.0.0')
       .register('MintWorker', '3.0.0')
@@ -800,7 +804,14 @@ export class MintOS {
       if (now - lastTypeAt > 1200) typed = '';
       lastTypeAt = now;
       if (e.key.length === 1) {
-        typed = (typed + e.key.toLowerCase()).slice(-5);
+        typed = (typed + e.key.toLowerCase()).slice(-10);
+        const CRASH_CODES = { bsod: 'bsod', psod: 'psod', rsod: 'rsod', wsod: 'wsod', blacksod: 'black', nodevice: 'nodevice' };
+        const crashKind = Object.entries(CRASH_CODES).find(([code]) => typed.endsWith(code))?.[1];
+        if (crashKind) {
+          typed = '';
+          this.crashScreens.show(crashKind);
+          return;
+        }
         if (typed === 'minty') {
           typed = '';
           this.notify({ title: 'Minty fresh!', message: 'You typed the secret word. Stay fresh.', icon: 'sparkles' });

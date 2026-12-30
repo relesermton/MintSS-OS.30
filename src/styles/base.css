@@ -486,6 +486,35 @@ kbd {
 .bootmenu-row.sel .bootmenu-row-hint { color: #dbeafe; }
 .bootmenu-foot { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 10px 16px; border-top: 1px solid #35507e; background: #122242; font-size: 11px; color: #8fb0e8; }
 
+/* ── Crash screens (Screens of Death) ─────────────────────── */
+.crash-screen { position: fixed; inset: 0; z-index: 300; overflow: hidden; }
+.cs-bsod { background: #0078d7; color: #fff; font-family: "Segoe UI", -apple-system, Roboto, sans-serif; }
+.cs-bsod-wrap { max-width: 760px; margin: 14vh auto 0; padding: 0 32px; }
+.cs-bsod-face { font-size: 110px; font-weight: 300; line-height: 1; }
+.cs-bsod-msg { font-size: 21px; line-height: 1.45; margin: 22px 0 14px; max-width: 640px; }
+.cs-bsod-pct { font-size: 19px; margin: 0 0 44px; }
+.cs-bsod-foot { display: flex; gap: 22px; align-items: flex-start; font-size: 12.5px; line-height: 1.5; }
+.cs-bsod-qr { flex: none; width: 104px; height: 104px; display: grid; place-items: center; border: 1px solid rgba(255, 255, 255, .6); font-size: 24px; line-height: 1.15; white-space: pre; text-align: center; }
+.cs-bsod-foot p { margin: 0 0 8px; max-width: 340px; }
+.cs-bsod-code { font-size: 12px; }
+.cs-simple { max-width: 720px; margin: 16vh auto 0; padding: 0 28px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; line-height: 1.6; }
+.cs-black { background: #000; color: #9a9a9a; }
+.cs-black .cs-hint { color: #555; }
+.cs-hint { margin-top: 26px; font-size: 11.5px; opacity: .75; animation: dos-blink 1.6s steps(2) infinite; }
+.cs-psod { background: #6d2c91; color: #fff; }
+.cs-psod-body pre { white-space: pre-wrap; word-break: break-word; font: inherit; margin: 14px 0 0; }
+.cs-psod-title { font-size: 15px; font-weight: 700; }
+.cs-rsod { background: #b80000; color: #fff; }
+.cs-rsod-body { text-align: center; }
+.cs-rsod-big { font-size: 26px; font-weight: 700; }
+.cs-wsod { background: #fff; color: #111; font-family: "Segoe UI", -apple-system, Roboto, sans-serif; }
+.cs-wsod-body { font-family: inherit; }
+.cs-wsod-face { font-size: 72px; font-weight: 300; margin: 0 0 14px; }
+.cs-nodevice { background: #000; color: #e8e8e8; }
+.cs-nodevice-body { padding: 22px 28px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; line-height: 1.5; }
+.cs-nodevice-body p { margin: 0; white-space: pre-wrap; }
+.cs-cursor { display: inline-block; margin-top: 2px; animation: dos-blink 1.1s steps(2) infinite; }
+
 /* ── MS-DOS mode (F1) ─────────────────────────────────────── */
 .boot-dos-hint { margin-top: 10px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: rgba(167, 243, 208, .6); animation: dos-blink 1.6s steps(2) infinite; }
 .boot-dos-hint kbd { border: 1px solid rgba(255, 255, 255, .35); border-radius: 4px; padding: 1px 6px; font-family: inherit; }

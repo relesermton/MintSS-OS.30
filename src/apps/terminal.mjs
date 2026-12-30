@@ -257,7 +257,7 @@ export default {
         print('  open, edit, theme, accent, wallpaper, date, whoami', 'term-dim');
         print('  uname, neofetch, history, clear, mint, reboot, shutdown, exit', 'term-dim');
         print('  core, init, storage, index, find, js, wasm, extras', 'term-dim');
-        print('  kernel, ver, about, lithium, font, vm, boot, gl, worker, appm, appz, mountvol, secret, csscheck', 'term-dim');
+        print('  kernel, ver, about, lithium, font, vm, boot, gl, worker, appm, appz, mountvol, secret, csscheck, crash', 'term-dim');
         print('  tools-expansion enable · import tools from kernel.mint.org · tools type appm', 'term-dim');
         print('Tip: Tab completes commands and paths · ↑↓ browses history', 'term-dim');
       },
@@ -684,6 +684,15 @@ export default {
         print('  Kernel 3x ......... click the Kernel version 3x in Settings > About');
       },
       csscheck() { runCssCheck(); },
+      crash(args = []) {
+        const kind = String(args[0] || 'bsod').toLowerCase();
+        try {
+          os.crashScreens.show(kind);
+          print(`Simulating ${kind}… (any key restarts MintSS)`, 'term-accent');
+        } catch (e) {
+          err(e.message);
+        }
+      },
       'validate-css'() { runCssCheck(); },
       async appz(args = []) {
         const path = args[0] === 'run' ? args.slice(1).join(' ') : args.join(' ');

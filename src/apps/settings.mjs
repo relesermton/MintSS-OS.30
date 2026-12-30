@@ -6,6 +6,7 @@ import {
 import { ACCENTS, WALLPAPERS } from '../os/settings.mjs';
 import { REG_PASSWORD_PATH, REG_PASSWORD_VALUE } from '../os/registry.mjs';
 import { mediaKind, mimeFor } from '../os/media.mjs';
+import { CRASH_KINDS } from '../os/crashscreens.mjs';
 
 const TABS = [
   { id: 'appearance', label: 'Appearance', icon: 'palette' },
@@ -567,7 +568,12 @@ export default {
             os.notify({ title: r.ok ? 'base.css valid' : 'base.css issues found', message: `${r.checks.passed}/${r.checks.total} checks passed`, icon: r.ok ? 'check' : 'alert' });
             renderMain();
           },
-        }, iconEl('check', 13), 'Run validation'))
+        }, iconEl('check', 13), 'Run validation')),
+        row('Crash screens (test)', 'Simulate a Screen of Death. Any key afterwards restarts MintSS.', h('div', { class: 'setting-control' },
+          CRASH_KINDS.map((k) => h('button', {
+            class: 'btn small', type: 'button',
+            onclick: () => os.crashScreens.show(k.id),
+          }, k.label))))
       )
     );
     const aboutPanel = () => panel('About', 'A small operating system with a big heart.',

@@ -893,6 +893,14 @@ export interface MintPalette {
   toggle(os?: MintOS): void;
 }
 
+export type CrashScreenKind = 'bsod' | 'black' | 'psod' | 'rsod' | 'wsod' | 'nodevice';
+
+export interface MintCrashScreens {
+  isShowing(): boolean;
+  show(kind: string): CrashScreenKind;
+  dismiss(): void;
+}
+
 export interface MintWorker {
   size: number;
   run<T = unknown>(task: string, payload?: unknown, options?: { timeout?: number }): Promise<T>;
@@ -976,6 +984,7 @@ export interface MintOS {
   bios: MintBIOS;
   bootMenu: MintBootMenu;
   palette: MintPalette;
+  crashScreens: MintCrashScreens;
   notifications: Array<{ id: string; title: string; message: string; icon: string; at: number; read: boolean }>;
   notify(options: ToastOptions): void;
   openApp(id: AppId | string, options?: AppOpenOptions): WindowHandle | null;
