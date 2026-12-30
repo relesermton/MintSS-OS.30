@@ -36,15 +36,55 @@ export function normalizeCrashKind(kind) {
   return mapped;
 }
 
+/* Deterministic QR-style pattern (fixed seed so it looks stable,
+   like the code printed on real BSODs). */
+function qrSvg() {
+  const N = 25;
+  let seed = 0x5eed1234;
+  const rand = () => {
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const finder = (x0, y0) => {
+    let out = '';
+    for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) {
+      const edge = x === 0 || x === 6 || y === 0 || y === 6;
+      const core = x >= 2 && x <= 4 && y >= 2 && y <= 4;
+      if (edge || core) out += `<rect x="${x0 + x}" y="${y0 + y}" width="1" height="1"/>`;
+    }
+    return out;
+  };
+  let cells = '';
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      const inFinder = (x < 8 && y < 8) || (x > N - 9 && y < 8) || (x < 8 && y > N - 9);
+      if (inFinder) continue;
+      const timing = x === 6 || y === 6;
+      if (timing ? (x + y) % 2 === 0 : rand() > 0.52) {
+        cells += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
+      }
+    }
+  }
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', `0 0 ${N} ${N}`);
+  svg.setAttribute('class', 'cs-bsod-qr-svg');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = finder(0, 0) + finder(N - 7, 0) + finder(0, N - 7) + cells;
+  return svg;
+}
+
 function bsodBody(percentEl) {
   return h('div', { class: 'cs-bsod-wrap' },
     h('div', { class: 'cs-bsod-face' }, ':('),
     h('p', { class: 'cs-bsod-msg' }, 'Your PC ran into a problem and needs to restart. We\'re just collecting some error info, and then we\'ll restart for you.'),
     h('p', { class: 'cs-bsod-pct' }, percentEl),
     h('div', { class: 'cs-bsod-foot' },
-      h('div', { class: 'cs-bsod-qr', 'aria-hidden': 'true' }, '▚▞ ▟▚\n▞▚ ▚▘'),
-      h('div', {},
-        h('p', {}, 'For more information about this issue and possible fixes, visit your nearest mint leaf.'),
+      h('div', { class: 'cs-bsod-qr' }, qrSvg()),
+      h('div', { class: 'cs-bsod-foottext' },
+        h('p', {}, 'For more information about this issue and possible fixes, visit http://windows.com/stopcode'),
+        h('p', {}, 'If you call a support person, give them this info:'),
         h('p', { class: 'cs-bsod-code' }, 'Stop code: MINT_KERNEL_EXCEPTION'),
         h('p', { class: 'cs-bsod-code' }, 'What failed: mintos.sys'))));
 }
