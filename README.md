@@ -159,6 +159,7 @@ Lab; Clock is another installable extra.
 - `BASE_CSS_VALIDATION` service — runtime checks of base.css tokens, rules and font rendering (`csscheck` in MintShell, Settings → Developer)
 - More apps: **MintConracr** (contracts), **MintCamera** (webcam captures to Pictures), **MintStocks** (simulated paper trading), **MintWeather** (live Open-Meteo forecasts), **MintMusic** (chiptunes + your audio files), **MintAppmStudio** (author/install/publish .appm packages — including **code apps**: write your app in `main.gm3`, save/install it as a `.appm`, publish bundles `main.gm3` in the ZIP, and double-click any `.gm3` file in Files to run it)
 - MintWeb loads pages through **Scramjet** (vendored in `assets/scramjet/`, WISP transport) instead of a raw iframe, so sites that block embedding still render; the WISP server is configurable on MintWeb's start page (optional local server: `server/wisp.mjs`)
+- **Quick launcher**: `Ctrl/⌘+K` (or the top-bar search button) searches apps, files and system actions in one palette — with recent files and pinned dock apps when the box is empty
 - Profile pictures: set one in Settings → Desktop (from your computer or MintFS photos), shown on the lock screen and menus
 - Easter eggs: F1 toggles MS-DOS, Konami code, type `minty`, triple-click battery — plus a secret **EFI** partition (`mountVol -EFI -Ik` in MintShell/DOS runs Bootmgfw.fw, Boot.fw, bootRes.fw)
 - Trash Can (restore/permanent delete) and Welcome **Assistant** button — ask how to use MintSS; right-click menus have New Folder, Delete, Copy, Cut and Paste

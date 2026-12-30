@@ -405,6 +405,23 @@
 .menu-item.danger svg { color: var(--danger); }
 .menu-sep { height: 1px; margin: 5px 7px; background: var(--line); }
 
+/* ── Quick launcher palette (Ctrl+K) ──────────────────────── */
+.palette-screen { position: fixed; inset: 0; z-index: 125; background: rgba(2, 8, 6, .45); backdrop-filter: blur(6px); animation: fade-in .16s ease both; }
+.palette-box { width: min(580px, calc(100vw - 28px)); margin: 11vh auto 0; border-radius: var(--radius-lg); background: var(--window-bg); border: 1px solid var(--line); box-shadow: var(--shadow-panel); overflow: hidden; animation: pop-in .2s var(--ease-out) both; }
+.palette-top { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--text-dim); }
+.palette-top kbd { border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; font-size: 10px; font-family: var(--font-mono); color: var(--text-faint); }
+.palette-input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; font-size: 14.5px; }
+.palette-input::placeholder { color: var(--text-faint); }
+.palette-list { max-height: min(46vh, 420px); overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 2px; }
+.palette-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 9px; background: transparent; color: var(--text); text-align: left; }
+.palette-row.sel { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.palette-icon { color: var(--app-color, var(--accent)); display: grid; place-items: center; flex: none; }
+.palette-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.palette-title { font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.palette-meta { font-size: 10px; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.palette-empty { padding: 16px; font-size: 12px; text-align: center; }
+.palette-foot { padding: 8px 14px; border-top: 1px solid var(--line); font-size: 10.5px; }
+
 /* ── Context menus ───────────────────────────────────────── */
 .context-menu {
   position: fixed; z-index: 120;

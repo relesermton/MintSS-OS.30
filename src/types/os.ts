@@ -885,6 +885,14 @@ export interface MintBootMenu {
   open(os: MintOS, options?: MintBootMenuOptions): void;
 }
 
+export interface MintPalette {
+  isOpen(): boolean;
+  bind(os: MintOS): void;
+  open(os?: MintOS): void;
+  close(): void;
+  toggle(os?: MintOS): void;
+}
+
 export interface MintWorker {
   size: number;
   run<T = unknown>(task: string, payload?: unknown, options?: { timeout?: number }): Promise<T>;
@@ -967,6 +975,7 @@ export interface MintOS {
   scramjet: MintScramjet;
   bios: MintBIOS;
   bootMenu: MintBootMenu;
+  palette: MintPalette;
   notifications: Array<{ id: string; title: string; message: string; icon: string; at: number; read: boolean }>;
   notify(options: ToastOptions): void;
   openApp(id: AppId | string, options?: AppOpenOptions): WindowHandle | null;

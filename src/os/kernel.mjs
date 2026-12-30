@@ -44,6 +44,7 @@ import { BaseCssValidation } from './BASE_CSS_VALIDATION.mjs';
 import { MintScramjet } from './scramjet.mjs';
 import { MintBIOS } from './mintbios.mjs';
 import { MintBootMenu } from './bootmenu.mjs';
+import { MintPalette } from './palette.mjs';
 import { ensureSystemOsTree } from './osfiles.mjs';
 import { APPS, DOCK_APPS, getApp } from './apps.mjs';
 
@@ -145,6 +146,9 @@ export class MintOS {
     this.init.register({ id: 'mint-bios', name: 'MintBIOS', description: 'UEFI setup utility — press 2 at boot' });
     this.bootMenu = new MintBootMenu(this.storage);
     this.init.register({ id: 'mint-bootmenu', name: 'MintBootMenu', description: 'Boot-mode menu — press 1 at boot' });
+    this.palette = new MintPalette(this.storage);
+    this.palette.bind(this);
+    this.init.register({ id: 'mint-palette', name: 'MintPalette', description: 'Global quick launcher (Ctrl+K)' });
     this.mintwasm = new MintWASM();
     this.init.register({ id: 'mint-wasm', name: 'MintWASM', description: 'WebAssembly module loader' });
     this.vm = new MintVM();
@@ -200,7 +204,7 @@ export class MintOS {
     this.init.register({ id: 'mint-init1b', name: 'MintInit1B', description: 'Session service stage' });
 
     this.init1a = this.init.createUnit('1a', { name: 'MintInit1A', description: 'System services' })
-      .add('mint-tree', 'mint-init', 'mint-kernel', 'mint-storage', 'mint-fs', 'mint-index', 'mint-uefi', 'mint-gl', 'mint-ver', 'mint-os', 'mint-lithium', 'mint-bm', 'mint-bootx64', 'mint-worker', 'mint-register', 'mint-appm', 'mint-zip', 'appm-runner', 'mint-appz', 'mint-fileapi', 'mint-media', 'mint-archive', 'mint-efi', 'base-css-validation', 'mint-scramjet', 'mint-bios', 'mint-bootmenu');
+      .add('mint-tree', 'mint-init', 'mint-kernel', 'mint-storage', 'mint-fs', 'mint-index', 'mint-uefi', 'mint-gl', 'mint-ver', 'mint-os', 'mint-lithium', 'mint-bm', 'mint-bootx64', 'mint-worker', 'mint-register', 'mint-appm', 'mint-zip', 'appm-runner', 'mint-appz', 'mint-fileapi', 'mint-media', 'mint-archive', 'mint-efi', 'base-css-validation', 'mint-scramjet', 'mint-bios', 'mint-bootmenu', 'mint-palette');
     this.init1b = this.init.createUnit('1b', { name: 'MintInit1B', description: 'Session services' })
       .add('mint-js', 'mint-wasm', 'mint-vm', 'mint-plusone', 'mint-store', 'mint-font', 'mint-cursor', 'mint-m', 'mint-wm', 'mint-desktop');
 
@@ -281,6 +285,7 @@ export class MintOS {
       .register('MintScramjet', '2.1.0')
       .register('MintBIOS', '1.0.0')
       .register('MintBootMenu', '1.0.0')
+      .register('MintPalette', '1.0.0')
       .register('MintInit1A', '3.0.0')
       .register('MintInit1B', '3.0.0')
       .register('MintWorker', '3.0.0')
@@ -1365,6 +1370,10 @@ export class MintOS {
   }
 
   openFile(path) {
+    try {
+      const recents = this.storage.get('palette.recents', []) || [];
+      this.storage.set('palette.recents', [path, ...recents.filter((p) => p !== path)].slice(0, 8));
+    } catch { /* recents are best-effort */ }
     if (String(path).toLowerCase().endsWith('.appz')) {
       this.appz.runFile(path, this).catch((e) => {
         this.notify({ title: 'Could not run .appz', message: e.message, icon: 'alert' });
@@ -1432,6 +1441,7 @@ export class MintOS {
         this.toggleNotificationPanel();
       });
     }
+    document.getElementById('palette-btn')?.addEventListener('click', () => this.palette.toggle(this));
     document.getElementById('notif-clear')?.addEventListener('click', () => this.clearNotifications());
     document.getElementById('notif-close')?.addEventListener('click', () => this.toggleNotificationPanel(false));
     document.addEventListener('pointerdown', (e) => {
