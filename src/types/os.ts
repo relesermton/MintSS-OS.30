@@ -898,6 +898,11 @@ export type CrashScreenKind = 'bsod' | 'black' | 'psod' | 'rsod' | 'wsod' | 'nod
 export interface MintCrashScreens {
   isShowing(): boolean;
   show(kind: string): CrashScreenKind;
+  randomKind(): CrashScreenKind;
+  random(): CrashScreenKind;
+  getTriggerConfig(): { enabled: boolean; minutes: number };
+  setTriggerConfig(patch: Partial<{ enabled: boolean; minutes: number }>): { enabled: boolean; minutes: number };
+  armRandomTrigger(os: MintOS): void;
   dismiss(): void;
 }
 

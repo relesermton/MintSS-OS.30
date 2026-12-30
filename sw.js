@@ -14,7 +14,7 @@ try {
   console.warn('[MintSS] Scramjet controller SW unavailable:', err);
 }
 
-const CACHE = 'mintss-os-3.0.69';
+const CACHE = 'mintss-os-3.0.70';
 const SHELL = [
   './',
   './index.html',

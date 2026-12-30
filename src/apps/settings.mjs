@@ -570,10 +570,23 @@ export default {
           },
         }, iconEl('check', 13), 'Run validation')),
         row('Crash screens (test)', 'Simulate a Screen of Death. Any key afterwards restarts MintSS.', h('div', { class: 'setting-control' },
+          h('button', {
+            class: 'btn small danger', type: 'button', style: 'font-weight:700',
+            onclick: () => os.crashScreens.random(),
+          }, 'TRIGGER'),
           CRASH_KINDS.map((k) => h('button', {
             class: 'btn small', type: 'button',
             onclick: () => os.crashScreens.show(k.id),
-          }, k.label))))
+          }, k.label)))),
+        row('Random crash trigger', 'MintSS will spontaneously crash about every 5 minutes. Pure chaos — you have been warned.', h('button', {
+          class: 'btn small', type: 'button',
+          onclick: () => {
+            const cfg = os.crashScreens.getTriggerConfig();
+            os.crashScreens.setTriggerConfig({ enabled: !cfg.enabled });
+            os.notify({ title: 'Random crash trigger', message: !cfg.enabled ? 'Armed — a crash is coming. Any key will restart MintSS.' : 'Disarmed. Sleep easy.', icon: 'alert' });
+            renderMain();
+          },
+        }, os.crashScreens.getTriggerConfig().enabled ? 'Disable' : 'Enable'))
       )
     );
     const aboutPanel = () => panel('About', 'A small operating system with a big heart.',

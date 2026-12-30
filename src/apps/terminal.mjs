@@ -687,11 +687,20 @@ export default {
       crash(args = []) {
         const kind = String(args[0] || 'bsod').toLowerCase();
         try {
-          os.crashScreens.show(kind);
-          print(`Simulating ${kind}… (any key restarts MintSS)`, 'term-accent');
+          if (kind === 'random' || kind === 'trigger') {
+            const picked = os.crashScreens.random();
+            print(`TRIGGERED ${picked.toUpperCase()}… (any key restarts MintSS)`, 'term-accent');
+          } else {
+            os.crashScreens.show(kind);
+            print(`Simulating ${kind}… (any key restarts MintSS)`, 'term-accent');
+          }
         } catch (e) {
           err(e.message);
         }
+      },
+      trigger() {
+        const picked = os.crashScreens.random();
+        print(`TRIGGERED ${picked.toUpperCase()}…`, 'term-accent');
       },
       'validate-css'() { runCssCheck(); },
       async appz(args = []) {

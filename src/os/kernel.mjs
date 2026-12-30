@@ -151,6 +151,7 @@ export class MintOS {
     this.palette.bind(this);
     this.init.register({ id: 'mint-palette', name: 'MintPalette', description: 'Global quick launcher (Ctrl+K)' });
     this.crashScreens = new MintCrashScreens(this.storage);
+    this.crashScreens.armRandomTrigger(this);
     this.init.register({ id: 'mint-crashscreens', name: 'MintCrashScreens', description: 'BSOD / Black / PSOD / RSOD / WSOD / No bootable device screens' });
     this.mintwasm = new MintWASM();
     this.init.register({ id: 'mint-wasm', name: 'MintWASM', description: 'WebAssembly module loader' });

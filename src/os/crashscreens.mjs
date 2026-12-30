@@ -138,6 +138,49 @@ export class MintCrashScreens {
     return id;
   }
 
+  /* Weighted random kind: BSOD is the most common way to die. */
+  randomKind() {
+    const bag = ['bsod', 'bsod', 'bsod', 'black', 'psod', 'rsod', 'wsod', 'nodevice'];
+    return bag[Math.floor(Math.random() * bag.length)];
+  }
+
+  random() {
+    return this.show(this.randomKind());
+  }
+
+  /* ── Random crash trigger ──────────────────────────────── */
+  getTriggerConfig() {
+    try {
+      const raw = this.storage?.get?.('crashTrigger', {}) || {};
+      return { enabled: !!raw.enabled, minutes: Number(raw.minutes) > 0 ? Number(raw.minutes) : 5 };
+    } catch {
+      return { enabled: false, minutes: 5 };
+    }
+  }
+
+  setTriggerConfig(patch = {}) {
+    const next = { ...this.getTriggerConfig(), ...patch };
+    try { this.storage?.set?.('crashTrigger', next); } catch { /* storage unavailable */ }
+    if (this._os) this.armRandomTrigger(this._os);
+    return next;
+  }
+
+  armRandomTrigger(os) {
+    this._os = os;
+    if (this._randomTimer) { clearTimeout(this._randomTimer); this._randomTimer = null; }
+    const cfg = this.getTriggerConfig();
+    if (!cfg.enabled || !os) return;
+    const baseMs = cfg.minutes * 60000;
+    const delay = baseMs * (0.5 + Math.random() * 0.5);
+    this._randomTimer = setTimeout(() => {
+      this._randomTimer = null;
+      if (!this.isShowing() && document.visibilityState === 'visible') {
+        this.random();
+      }
+      this.armRandomTrigger(os);
+    }, delay);
+  }
+
   dismiss() {
     if (!this._active) return;
     this._active.cleanup();
