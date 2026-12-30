@@ -1,0 +1,66 @@
+name: Bug Report
+description: Report something in MintSS OS that is broken or misbehaving
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug in MintSS OS! 🍃
+        Please fill this in as best you can — small reports are fine too.
+
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      options:
+        - GitHub Pages (relesermton.github.io/MintSS-OS.30)
+        - Localhost / local server (serve.py)
+        - Somewhere else
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem in your own words.
+      placeholder: e.g. When I open MintWeb and search, the page stays blank…
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The exact steps, in order, that lead to the problem.
+      placeholder: |
+        1. Open MintSS and sign in
+        2. Open Settings → Developer
+        3. Click …
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+      placeholder: Describe what should have happened instead.
+    validations:
+      required: true
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser & device
+      description: Which browser (and version if you know it), on what device/OS?
+      placeholder: e.g. Safari on macOS, Chrome on Android phone
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots or console errors (optional)
+      description: |
+        Drag screenshots in here if you have them. Console errors help too:
+        press F12 → Console, then copy any red errors.
+      render: text

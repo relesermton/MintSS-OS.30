@@ -1,0 +1,50 @@
+name: Feature Request
+description: Suggest an idea, app, or improvement for MintSS OS
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Got an idea for MintSS OS? We'd love to hear it! 🍃
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of MintSS is this about?
+      options:
+        - Desktop / Shell (windows, dock, menus)
+        - Boot, BIOS & crash screens
+        - MintWeb (browser)
+        - Files / MintFS
+        - A built-in app
+        - A new app
+        - Settings / MintFont
+        - Something else
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem / what's missing
+      description: What are you trying to do that MintSS doesn't let you do today?
+      placeholder: e.g. I keep losing track of which files I opened recently…
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Your idea
+      description: Describe the feature or change you'd like to see.
+      placeholder: e.g. A "recent files" list in the Start menu would help…
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered (optional)
+      description: Any other way you've solved this, or related ideas.
+      placeholder: e.g. I tried using MintSearch instead, but…
