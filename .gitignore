@@ -1,3 +1,6 @@
 node_modules/
 .DS_Store
 *.log
+# Bot secrets (the relesermton[bot] key lives in ~/.config/mintss-bot/, never in the repo)
+*.pem
+bot/config.json

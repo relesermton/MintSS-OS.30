@@ -381,6 +381,10 @@ appear in the **Mint+1** hub and can be installed or removed at runtime.
   `wss://anura.pro/` by default — change it on MintWeb's start page, or run
   `server/wisp.mjs` locally); if Scramjet can't start, MintWeb falls back to a
   direct iframe.
+- This repo has a helper bot, **`relesermton[bot]`** (a GitHub App installed only on this repo;
+  issues/PRs read-write, code read-only). It is driven locally by `bot/relesermton_bot.py`
+  (comment/close/label/assign) using a private key kept outside the repo in
+  `~/.config/mintss-bot/` — never commit `*.pem` files.
 - Storage is limited by the browser's `localStorage` quota (usually around 5 MB).
 - MintJS runs in an isolated iframe with no same-origin access, no MintSS DOM
   access, no network access, and a three-second timeout.
